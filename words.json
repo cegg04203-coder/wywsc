@@ -1,0 +1,846 @@
+{
+ "total": 120,
+ "done": 5,
+ "words": [
+  {
+   "no": 1,
+   "word": "爱",
+   "pinyin": "ai",
+   "file": "words/01-ai.html",
+   "done": true
+  },
+  {
+   "no": 2,
+   "word": "安",
+   "pinyin": "an",
+   "file": "words/02-an.html",
+   "done": true
+  },
+  {
+   "no": 3,
+   "word": "被",
+   "pinyin": "bei",
+   "file": "words/03-bei.html",
+   "done": true
+  },
+  {
+   "no": 4,
+   "word": "倍",
+   "pinyin": "bei",
+   "file": "words/04-bei.html",
+   "done": true
+  },
+  {
+   "no": 5,
+   "word": "本",
+   "pinyin": "ben",
+   "file": "words/05-ben.html",
+   "done": true
+  },
+  {
+   "no": 6,
+   "word": "鄙",
+   "pinyin": "bi",
+   "file": "words/06-bi.html",
+   "done": false
+  },
+  {
+   "no": 7,
+   "word": "兵",
+   "pinyin": "bing",
+   "file": "words/07-bing.html",
+   "done": false
+  },
+  {
+   "no": 8,
+   "word": "病",
+   "pinyin": "bing",
+   "file": "words/08-bing.html",
+   "done": false
+  },
+  {
+   "no": 9,
+   "word": "察",
+   "pinyin": "cha",
+   "file": "words/09-cha.html",
+   "done": false
+  },
+  {
+   "no": 10,
+   "word": "朝",
+   "pinyin": "chao",
+   "file": "words/10-chao.html",
+   "done": false
+  },
+  {
+   "no": 11,
+   "word": "曾",
+   "pinyin": "ceng",
+   "file": "words/11-ceng.html",
+   "done": false
+  },
+  {
+   "no": 12,
+   "word": "乘",
+   "pinyin": "cheng",
+   "file": "words/12-cheng.html",
+   "done": false
+  },
+  {
+   "no": 13,
+   "word": "诚",
+   "pinyin": "cheng",
+   "file": "words/13-cheng.html",
+   "done": false
+  },
+  {
+   "no": 14,
+   "word": "除",
+   "pinyin": "chu",
+   "file": "words/14-chu.html",
+   "done": false
+  },
+  {
+   "no": 15,
+   "word": "辞",
+   "pinyin": "ci",
+   "file": "words/15-ci.html",
+   "done": false
+  },
+  {
+   "no": 16,
+   "word": "次",
+   "pinyin": "ci",
+   "file": "words/16-ci.html",
+   "done": false
+  },
+  {
+   "no": 17,
+   "word": "从",
+   "pinyin": "cong",
+   "file": "words/17-cong.html",
+   "done": false
+  },
+  {
+   "no": 18,
+   "word": "殆",
+   "pinyin": "dai",
+   "file": "words/18-dai.html",
+   "done": false
+  },
+  {
+   "no": 19,
+   "word": "当",
+   "pinyin": "dang",
+   "file": "words/19-dang.html",
+   "done": false
+  },
+  {
+   "no": 20,
+   "word": "道",
+   "pinyin": "dao",
+   "file": "words/20-dao.html",
+   "done": false
+  },
+  {
+   "no": 21,
+   "word": "得",
+   "pinyin": "de",
+   "file": "words/21-de.html",
+   "done": false
+  },
+  {
+   "no": 22,
+   "word": "度",
+   "pinyin": "du",
+   "file": "words/22-du.html",
+   "done": false
+  },
+  {
+   "no": 23,
+   "word": "非",
+   "pinyin": "fei",
+   "file": "words/23-fei.html",
+   "done": false
+  },
+  {
+   "no": 24,
+   "word": "复",
+   "pinyin": "fu",
+   "file": "words/24-fu.html",
+   "done": false
+  },
+  {
+   "no": 25,
+   "word": "负",
+   "pinyin": "fu",
+   "file": "words/25-fu.html",
+   "done": false
+  },
+  {
+   "no": 26,
+   "word": "盖",
+   "pinyin": "gai",
+   "file": "words/26-gai.html",
+   "done": false
+  },
+  {
+   "no": 27,
+   "word": "故",
+   "pinyin": "gu",
+   "file": "words/27-gu.html",
+   "done": false
+  },
+  {
+   "no": 28,
+   "word": "固",
+   "pinyin": "gu",
+   "file": "words/28-gu.html",
+   "done": false
+  },
+  {
+   "no": 29,
+   "word": "顾",
+   "pinyin": "gu",
+   "file": "words/29-gu.html",
+   "done": false
+  },
+  {
+   "no": 30,
+   "word": "归",
+   "pinyin": "gui",
+   "file": "words/30-gui.html",
+   "done": false
+  },
+  {
+   "no": 31,
+   "word": "国",
+   "pinyin": "guo",
+   "file": "words/31-guo.html",
+   "done": false
+  },
+  {
+   "no": 32,
+   "word": "过",
+   "pinyin": "guo",
+   "file": "words/32-guo.html",
+   "done": false
+  },
+  {
+   "no": 33,
+   "word": "何",
+   "pinyin": "he",
+   "file": "words/33-he.html",
+   "done": false
+  },
+  {
+   "no": 34,
+   "word": "恨",
+   "pinyin": "hen",
+   "file": "words/34-hen.html",
+   "done": false
+  },
+  {
+   "no": 35,
+   "word": "胡",
+   "pinyin": "hu",
+   "file": "words/35-hu.html",
+   "done": false
+  },
+  {
+   "no": 36,
+   "word": "患",
+   "pinyin": "huan",
+   "file": "words/36-huan.html",
+   "done": false
+  },
+  {
+   "no": 37,
+   "word": "或",
+   "pinyin": "huo",
+   "file": "words/37-huo.html",
+   "done": false
+  },
+  {
+   "no": 38,
+   "word": "疾",
+   "pinyin": "ji",
+   "file": "words/38-ji.html",
+   "done": false
+  },
+  {
+   "no": 39,
+   "word": "及",
+   "pinyin": "ji",
+   "file": "words/39-ji.html",
+   "done": false
+  },
+  {
+   "no": 40,
+   "word": "即",
+   "pinyin": "ji",
+   "file": "words/40-ji.html",
+   "done": false
+  },
+  {
+   "no": 41,
+   "word": "既",
+   "pinyin": "ji",
+   "file": "words/41-ji.html",
+   "done": false
+  },
+  {
+   "no": 42,
+   "word": "假",
+   "pinyin": "jia",
+   "file": "words/42-jia.html",
+   "done": false
+  },
+  {
+   "no": 43,
+   "word": "间",
+   "pinyin": "jian",
+   "file": "words/43-jian.html",
+   "done": false
+  },
+  {
+   "no": 44,
+   "word": "见",
+   "pinyin": "jian",
+   "file": "words/44-jian.html",
+   "done": false
+  },
+  {
+   "no": 45,
+   "word": "解",
+   "pinyin": "jie",
+   "file": "words/45-jie.html",
+   "done": false
+  },
+  {
+   "no": 46,
+   "word": "就",
+   "pinyin": "jiu",
+   "file": "words/46-jiu.html",
+   "done": false
+  },
+  {
+   "no": 47,
+   "word": "举",
+   "pinyin": "ju",
+   "file": "words/47-ju.html",
+   "done": false
+  },
+  {
+   "no": 48,
+   "word": "绝",
+   "pinyin": "jue",
+   "file": "words/48-jue.html",
+   "done": false
+  },
+  {
+   "no": 49,
+   "word": "堪",
+   "pinyin": "kan",
+   "file": "words/49-kan.html",
+   "done": false
+  },
+  {
+   "no": 50,
+   "word": "克",
+   "pinyin": "ke",
+   "file": "words/50-ke.html",
+   "done": false
+  },
+  {
+   "no": 51,
+   "word": "类",
+   "pinyin": "lei",
+   "file": "words/51-lei.html",
+   "done": false
+  },
+  {
+   "no": 52,
+   "word": "怜",
+   "pinyin": "lian",
+   "file": "words/52-lian.html",
+   "done": false
+  },
+  {
+   "no": 53,
+   "word": "弥",
+   "pinyin": "mi",
+   "file": "words/53-mi.html",
+   "done": false
+  },
+  {
+   "no": 54,
+   "word": "莫",
+   "pinyin": "mo",
+   "file": "words/54-mo.html",
+   "done": false
+  },
+  {
+   "no": 55,
+   "word": "内",
+   "pinyin": "nei",
+   "file": "words/55-nei.html",
+   "done": false
+  },
+  {
+   "no": 56,
+   "word": "期",
+   "pinyin": "qi",
+   "file": "words/56-qi.html",
+   "done": false
+  },
+  {
+   "no": 57,
+   "word": "奇",
+   "pinyin": "qi",
+   "file": "words/57-qi.html",
+   "done": false
+  },
+  {
+   "no": 58,
+   "word": "迁",
+   "pinyin": "qian",
+   "file": "words/58-qian.html",
+   "done": false
+  },
+  {
+   "no": 59,
+   "word": "请",
+   "pinyin": "qing",
+   "file": "words/59-qing.html",
+   "done": false
+  },
+  {
+   "no": 60,
+   "word": "穷",
+   "pinyin": "qiong",
+   "file": "words/60-qiong.html",
+   "done": false
+  },
+  {
+   "no": 61,
+   "word": "去",
+   "pinyin": "qu",
+   "file": "words/61-qu.html",
+   "done": false
+  },
+  {
+   "no": 62,
+   "word": "劝",
+   "pinyin": "quan",
+   "file": "words/62-quan.html",
+   "done": false
+  },
+  {
+   "no": 63,
+   "word": "却",
+   "pinyin": "que",
+   "file": "words/63-que.html",
+   "done": false
+  },
+  {
+   "no": 64,
+   "word": "如",
+   "pinyin": "ru",
+   "file": "words/64-ru.html",
+   "done": false
+  },
+  {
+   "no": 65,
+   "word": "若",
+   "pinyin": "ruo",
+   "file": "words/65-ruo.html",
+   "done": false
+  },
+  {
+   "no": 66,
+   "word": "善",
+   "pinyin": "shan",
+   "file": "words/66-shan.html",
+   "done": false
+  },
+  {
+   "no": 67,
+   "word": "少",
+   "pinyin": "shao",
+   "file": "words/67-shao.html",
+   "done": false
+  },
+  {
+   "no": 68,
+   "word": "涉",
+   "pinyin": "she",
+   "file": "words/68-she.html",
+   "done": false
+  },
+  {
+   "no": 69,
+   "word": "胜",
+   "pinyin": "sheng",
+   "file": "words/69-sheng.html",
+   "done": false
+  },
+  {
+   "no": 70,
+   "word": "识",
+   "pinyin": "shi",
+   "file": "words/70-shi.html",
+   "done": false
+  },
+  {
+   "no": 71,
+   "word": "使",
+   "pinyin": "shi",
+   "file": "words/71-shi.html",
+   "done": false
+  },
+  {
+   "no": 72,
+   "word": "是",
+   "pinyin": "shi",
+   "file": "words/72-shi.html",
+   "done": false
+  },
+  {
+   "no": 73,
+   "word": "适",
+   "pinyin": "shi",
+   "file": "words/73-shi.html",
+   "done": false
+  },
+  {
+   "no": 74,
+   "word": "书",
+   "pinyin": "shu",
+   "file": "words/74-shu.html",
+   "done": false
+  },
+  {
+   "no": 75,
+   "word": "孰",
+   "pinyin": "shu",
+   "file": "words/75-shu.html",
+   "done": false
+  },
+  {
+   "no": 76,
+   "word": "属",
+   "pinyin": "shu",
+   "file": "words/76-shu.html",
+   "done": false
+  },
+  {
+   "no": 77,
+   "word": "数",
+   "pinyin": "shu",
+   "file": "words/77-shu.html",
+   "done": false
+  },
+  {
+   "no": 78,
+   "word": "率",
+   "pinyin": "shuai",
+   "file": "words/78-shuai.html",
+   "done": false
+  },
+  {
+   "no": 79,
+   "word": "说",
+   "pinyin": "shuo",
+   "file": "words/79-shuo.html",
+   "done": false
+  },
+  {
+   "no": 80,
+   "word": "私",
+   "pinyin": "si",
+   "file": "words/80-si.html",
+   "done": false
+  },
+  {
+   "no": 81,
+   "word": "素",
+   "pinyin": "su",
+   "file": "words/81-su.html",
+   "done": false
+  },
+  {
+   "no": 82,
+   "word": "汤",
+   "pinyin": "tang",
+   "file": "words/82-tang.html",
+   "done": false
+  },
+  {
+   "no": 83,
+   "word": "涕",
+   "pinyin": "ti",
+   "file": "words/83-ti.html",
+   "done": false
+  },
+  {
+   "no": 84,
+   "word": "徒",
+   "pinyin": "tu",
+   "file": "words/84-tu.html",
+   "done": false
+  },
+  {
+   "no": 85,
+   "word": "亡",
+   "pinyin": "wang",
+   "file": "words/85-wang.html",
+   "done": false
+  },
+  {
+   "no": 86,
+   "word": "王",
+   "pinyin": "wang",
+   "file": "words/86-wang.html",
+   "done": false
+  },
+  {
+   "no": 87,
+   "word": "望",
+   "pinyin": "wang",
+   "file": "words/87-wang.html",
+   "done": false
+  },
+  {
+   "no": 88,
+   "word": "恶",
+   "pinyin": "e",
+   "file": "words/88-e.html",
+   "done": false
+  },
+  {
+   "no": 89,
+   "word": "微",
+   "pinyin": "wei",
+   "file": "words/89-wei.html",
+   "done": false
+  },
+  {
+   "no": 90,
+   "word": "悉",
+   "pinyin": "xi",
+   "file": "words/90-xi.html",
+   "done": false
+  },
+  {
+   "no": 91,
+   "word": "相",
+   "pinyin": "xiang",
+   "file": "words/91-xiang.html",
+   "done": false
+  },
+  {
+   "no": 92,
+   "word": "谢",
+   "pinyin": "xie",
+   "file": "words/92-xie.html",
+   "done": false
+  },
+  {
+   "no": 93,
+   "word": "信",
+   "pinyin": "xin",
+   "file": "words/93-xin.html",
+   "done": false
+  },
+  {
+   "no": 94,
+   "word": "兴",
+   "pinyin": "xing",
+   "file": "words/94-xing.html",
+   "done": false
+  },
+  {
+   "no": 95,
+   "word": "行",
+   "pinyin": "xing",
+   "file": "words/95-xing.html",
+   "done": false
+  },
+  {
+   "no": 96,
+   "word": "幸",
+   "pinyin": "xing",
+   "file": "words/96-xing.html",
+   "done": false
+  },
+  {
+   "no": 97,
+   "word": "修",
+   "pinyin": "xiu",
+   "file": "words/97-xiu.html",
+   "done": false
+  },
+  {
+   "no": 98,
+   "word": "徐",
+   "pinyin": "xu",
+   "file": "words/98-xu.html",
+   "done": false
+  },
+  {
+   "no": 99,
+   "word": "许",
+   "pinyin": "xu",
+   "file": "words/99-xu.html",
+   "done": false
+  },
+  {
+   "no": 100,
+   "word": "阳",
+   "pinyin": "yang",
+   "file": "words/100-yang.html",
+   "done": false
+  },
+  {
+   "no": 101,
+   "word": "要",
+   "pinyin": "yao",
+   "file": "words/101-yao.html",
+   "done": false
+  },
+  {
+   "no": 102,
+   "word": "宜",
+   "pinyin": "yi",
+   "file": "words/102-yi.html",
+   "done": false
+  },
+  {
+   "no": 103,
+   "word": "遗",
+   "pinyin": "yi",
+   "file": "words/103-yi.html",
+   "done": false
+  },
+  {
+   "no": 104,
+   "word": "贻",
+   "pinyin": "yi",
+   "file": "words/104-yi.html",
+   "done": false
+  },
+  {
+   "no": 105,
+   "word": "易",
+   "pinyin": "yi",
+   "file": "words/105-yi.html",
+   "done": false
+  },
+  {
+   "no": 106,
+   "word": "阴",
+   "pinyin": "yin",
+   "file": "words/106-yin.html",
+   "done": false
+  },
+  {
+   "no": 107,
+   "word": "右",
+   "pinyin": "you",
+   "file": "words/107-you.html",
+   "done": false
+  },
+  {
+   "no": 108,
+   "word": "再",
+   "pinyin": "zai",
+   "file": "words/108-zai.html",
+   "done": false
+  },
+  {
+   "no": 109,
+   "word": "造",
+   "pinyin": "zao",
+   "file": "words/109-zao.html",
+   "done": false
+  },
+  {
+   "no": 110,
+   "word": "知",
+   "pinyin": "zhi",
+   "file": "words/110-zhi.html",
+   "done": false
+  },
+  {
+   "no": 111,
+   "word": "致",
+   "pinyin": "zhi",
+   "file": "words/111-zhi.html",
+   "done": false
+  },
+  {
+   "no": 112,
+   "word": "质",
+   "pinyin": "zhi",
+   "file": "words/112-zhi.html",
+   "done": false
+  },
+  {
+   "no": 113,
+   "word": "治",
+   "pinyin": "zhi",
+   "file": "words/113-zhi.html",
+   "done": false
+  },
+  {
+   "no": 114,
+   "word": "诸",
+   "pinyin": "zhu",
+   "file": "words/114-zhu.html",
+   "done": false
+  },
+  {
+   "no": 115,
+   "word": "贼",
+   "pinyin": "zei",
+   "file": "words/115-zei.html",
+   "done": false
+  },
+  {
+   "no": 116,
+   "word": "族",
+   "pinyin": "zu",
+   "file": "words/116-zu.html",
+   "done": false
+  },
+  {
+   "no": 117,
+   "word": "卒",
+   "pinyin": "zu",
+   "file": "words/117-zu.html",
+   "done": false
+  },
+  {
+   "no": 118,
+   "word": "走",
+   "pinyin": "zou",
+   "file": "words/118-zou.html",
+   "done": false
+  },
+  {
+   "no": 119,
+   "word": "左",
+   "pinyin": "zuo",
+   "file": "words/119-zuo.html",
+   "done": false
+  },
+  {
+   "no": 120,
+   "word": "坐",
+   "pinyin": "zuo",
+   "file": "words/120-zuo.html",
+   "done": false
+  }
+ ]
+}
