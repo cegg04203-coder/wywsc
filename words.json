@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 65,
+ "done": 70,
  "words": [
   {
    "no": 1,
@@ -469,35 +469,35 @@
    "word": "少",
    "pinyin": "shao",
    "file": "words/67-shao.html",
-   "done": false
+   "done": true
   },
   {
    "no": 68,
    "word": "涉",
    "pinyin": "she",
    "file": "words/68-she.html",
-   "done": false
+   "done": true
   },
   {
    "no": 69,
    "word": "胜",
    "pinyin": "sheng",
    "file": "words/69-sheng.html",
-   "done": false
+   "done": true
   },
   {
    "no": 70,
    "word": "识",
    "pinyin": "shi",
    "file": "words/70-shi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 71,
    "word": "使",
    "pinyin": "shi",
    "file": "words/71-shi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 72,
