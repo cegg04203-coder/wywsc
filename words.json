@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 40,
+ "done": 45,
  "words": [
   {
    "no": 1,
@@ -294,35 +294,35 @@
    "word": "假",
    "pinyin": "jia",
    "file": "words/42-jia.html",
-   "done": false
+   "done": true
   },
   {
    "no": 43,
    "word": "间",
    "pinyin": "jian",
    "file": "words/43-jian.html",
-   "done": false
+   "done": true
   },
   {
    "no": 44,
    "word": "见",
    "pinyin": "jian",
    "file": "words/44-jian.html",
-   "done": false
+   "done": true
   },
   {
    "no": 45,
    "word": "解",
    "pinyin": "jie",
    "file": "words/45-jie.html",
-   "done": false
+   "done": true
   },
   {
    "no": 46,
    "word": "就",
    "pinyin": "jiu",
    "file": "words/46-jiu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 47,

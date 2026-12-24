@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>文言实词视觉剧场 · 就</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Noto Serif SC & JetBrains Mono for museum-grade Chinese typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700;900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --obsidian: #0B0C0E;
+      --obsidian-light: #141519;
+      --obsidian-panel: #181A20;
+      --gold-bright: #E8C96F;
+      --gold-mid: #D4AF37;
+      --gold-bronze: #8C6D32;
+      --cinnabar: #D94A38;
+      --cinnabar-deep: #A62B1F;
+      --verdigris: #5A7D7C;
+      --verdigris-soft: #9CC2C1;
+      --parchment: #EAE3D2;
+      --parchment-muted: #A39B8B;
+      --ink-ash: #787368;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--obsidian);
+      color: var(--parchment);
+      font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+      user-select: none;
+    }
+    .font-mono-meta {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    /* Graceful fallback before Tailwind CDN parses */
+    .hidden { display: none; }
+    .flex { display: flex; }
+    #topHud { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; }
+    #bottomHud { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: flex; flex-direction: column; }
+    #mapModal, #glossaryModal { position: fixed; inset: 0; z-index: 50; align-items: center; justify-content: center; }
+    /* Fullscreen Procedural Canvas */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    /* Subtle Obsidian Stone / Film Grain Overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.048;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+    /* Museum Vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, transparent 34%, rgba(6, 7, 9, 0.84) 100%);
+    }
+    /* Metallic Gold Foil Text */
+    .text-gold-foil {
+      background: linear-gradient(135deg, #F5E1A4 0%, #D4AF37 45%, #9B7832 80%, #E5C158 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(212, 175, 55, 0.24));
+    }
+    .text-cinnabar-glow {
+      color: var(--cinnabar);
+      text-shadow: 0 0 18px rgba(217, 74, 56, 0.45);
+    }
+    /* Glass Obsidian Card */
+    .obsidian-card {
+      background: linear-gradient(160deg, rgba(24, 26, 32, 0.74) 0%, rgba(12, 13, 17, 0.88) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(255, 232, 168, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .obsidian-card-cinnabar {
+      background: linear-gradient(160deg, rgba(32, 20, 22, 0.78) 0%, rgba(13, 12, 15, 0.9) 100%);
+      border: 1px solid rgba(217, 74, 56, 0.36);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(242, 139, 126, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    /* Decision Tip Ribbon */
+    .tip-ribbon {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.08) 0%, rgba(20, 21, 25, 0.75) 50%, rgba(212, 175, 55, 0.06) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+    }
+    .tip-ribbon-cinnabar {
+      background: linear-gradient(90deg, rgba(217, 74, 56, 0.12) 0%, rgba(20, 17, 19, 0.78) 50%, rgba(217, 74, 56, 0.08) 100%);
+      border: 1px solid rgba(217, 74, 56, 0.34);
+    }
+    /* Scene Transitions — flex-start + child margin:auto 0 prevents top clipping on mobile */
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 5.5rem 1.5rem 5.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.82s;
+      z-index: 10;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+    .scene > div {
+      margin: auto 0;
+      max-width: 100%;
+    }
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+    /* Mobile safe area for Top HUD & tall scenes (375px safe, zero horizontal overflow) */
+    @media (max-width: 640px) {
+      #topHud {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        padding-top: 0.65rem;
+        padding-bottom: 0.85rem;
+        background: linear-gradient(180deg, rgba(11, 12, 14, 0.96) 0%, rgba(11, 12, 14, 0.82) 72%, rgba(11, 12, 14, 0) 100%);
+      }
+      #brandSubtitles {
+        display: none;
+      }
+      .scene {
+        padding: 5.4rem 0.9rem 5.4rem;
+      }
+    }
+    /* Staggered child reveals */
+    .scene .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scene.active .reveal { opacity: 1; transform: translateY(0); }
+    .scene.active .reveal-d1 { transition-delay: 0.14s; }
+    .scene.active .reveal-d2 { transition-delay: 0.30s; }
+    .scene.active .reveal-d3 { transition-delay: 0.46s; }
+    .scene.active .reveal-d4 { transition-delay: 0.62s; }
+    /* Cinnabar Slash Animation (Scene 0) */
+    .trap-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+    }
+    .slash-line {
+      position: absolute;
+      left: -6%;
+      top: 52%;
+      width: 112%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #FF5E4D 20%, #D94A38 50%, #FF5E4D 80%, transparent);
+      box-shadow: 0 0 14px rgba(217, 74, 56, 0.9), 0 0 30px rgba(217, 74, 56, 0.5);
+      transform: rotate(-5.5deg) scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .trap-shattered .slash-line {
+      transform: rotate(-5.5deg) scaleX(1);
+    }
+    .trap-shattered .trap-text {
+      opacity: 0.38;
+      filter: blur(0.6px);
+      transition: all 0.5s ease 0.15s;
+    }
+    /* SVG Stroke Reveal (Scene 1) */
+    .svg-stroke-anim {
+      stroke-dasharray: 460;
+      stroke-dashoffset: 460;
+      transition: stroke-dashoffset 1.65s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .scene.active .svg-stroke-anim {
+      stroke-dashoffset: 0;
+    }
+    .scene.active .svg-stroke-delay {
+      transition-delay: 0.45s;
+    }
+    .scene.active .svg-stroke-delay-2 {
+      transition-delay: 0.8s;
+    }
+    /* Interactive Radical Highlight in Scene 1 */
+    .radical-card {
+      cursor: pointer;
+      transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+    }
+    .radical-card:hover,
+    .radical-card.focused {
+      background-color: rgba(212, 175, 55, 0.08);
+      border-color: rgba(232, 201, 111, 0.52);
+    }
+    .svg-dimmed {
+      opacity: 0.26;
+      transition: opacity 0.3s ease;
+    }
+    .svg-focus {
+      opacity: 1;
+      filter: drop-shadow(0 0 10px rgba(232, 201, 111, 0.55));
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+    /* Inline Gloss Word (Strictly display: inline to prevent wrapping glitches) */
+    .gloss-word {
+      display: inline;
+      cursor: pointer;
+      border-bottom: 1.5px dashed rgba(232, 201, 111, 0.74);
+      padding-bottom: 1px;
+      color: inherit;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .gloss-word:hover,
+    .gloss-word.active-gloss {
+      color: var(--gold-bright);
+      border-bottom: 1.5px solid var(--gold-bright);
+      background-color: rgba(212, 175, 55, 0.16);
+      border-radius: 3px;
+    }
+    .gloss-word.pulse-locate {
+      animation: locatePulse 1.15s ease 2;
+      background-color: rgba(212, 175, 55, 0.28);
+      border-bottom: 2px solid var(--gold-bright);
+      border-radius: 4px;
+    }
+    @keyframes locatePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(232, 201, 111, 0.85); }
+      50% { box-shadow: 0 0 16px 4px rgba(232, 201, 111, 0.45); }
+    }
+    /* Translation Accordion */
+    .trans-box {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, margin-top 0.28s ease;
+    }
+    .trans-box > div {
+      overflow: hidden;
+    }
+    body.show-trans .trans-box,
+    .quiz-trans-open .trans-box {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 0.75rem;
+    }
+    /* Quiz Sentence Block Flow Fix */
+    #quizSentence {
+      display: block;
+      text-align: left;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    #quizSentence .text-gold-foil,
+    #quizSentence .text-cinnabar-glow {
+      display: inline;
+    }
+    /* Adaptive Floating Gloss Popover */
+    #glossPopover {
+      position: fixed;
+      z-index: 65;
+      width: min(306px, calc(100vw - 24px));
+      background: linear-gradient(160deg, rgba(26, 28, 35, 0.97) 0%, rgba(11, 12, 15, 0.99) 100%);
+      border: 1px solid rgba(232, 201, 111, 0.56);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.88), 0 0 22px rgba(212, 175, 55, 0.2);
+      border-radius: 12px;
+      padding: 13px 15px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(6px) scale(0.96);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+    }
+    #glossPopover.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    #glossArrow {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #14161c;
+      border-right: 1px solid rgba(232, 201, 111, 0.56);
+      border-bottom: 1px solid rgba(232, 201, 111, 0.56);
+      transform: rotate(45deg);
+      bottom: -6px;
+    }
+    #glossPopover.flipped #glossArrow {
+      top: -6px;
+      bottom: auto;
+      border-right: none;
+      border-bottom: none;
+      border-left: 1px solid rgba(232, 201, 111, 0.56);
+      border-top: 1px solid rgba(232, 201, 111, 0.56);
+    }
+    /* Glossary Modal Mask Mode */
+    #glossaryList.mask-mode .glossary-card:not(.peeked) .glossary-meaning {
+      filter: blur(6px);
+      opacity: 0.45;
+    }
+    .glossary-meaning {
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+    /* Cinnabar Seal Stamp */
+    .seal-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--cinnabar);
+      color: var(--cinnabar);
+      border-radius: 4px;
+      box-shadow: inset 0 0 8px rgba(217, 74, 56, 0.25), 0 0 18px rgba(217, 74, 56, 0.35);
+      transform: scale(2.2) rotate(-14deg);
+      opacity: 0;
+      transition: all 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .seal-stamp.stamped {
+      transform: scale(1) rotate(-6deg);
+      opacity: 1;
+    }
+    /* Bronze Seal Button (Quiz) */
+    .seal-btn {
+      background: linear-gradient(180deg, rgba(32, 30, 26, 0.92) 0%, rgba(18, 17, 15, 0.96) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      color: #E2D5B8;
+      transition: all 0.24s ease;
+    }
+    .seal-btn:hover:not(:disabled) {
+      border-color: var(--gold-bright);
+      color: #FFF4D2;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.18);
+    }
+    .seal-btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.97);
+    }
+    .seal-btn.correct {
+      border-color: var(--cinnabar);
+      background: rgba(166, 43, 31, 0.26);
+      color: #FFD5CE;
+      box-shadow: 0 0 22px rgba(217, 74, 56, 0.35);
+    }
+    .seal-btn.wrong {
+      animation: gentleShake 0.4s ease;
+      border-color: rgba(140, 109, 50, 0.3);
+      opacity: 0.45;
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    /* HUD Pure View Transition */
+    .hud-element {
+      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s;
+    }
+    body.pure-view .hud-element {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    body.pure-view #topHud { transform: translateY(-14px); }
+    body.pure-view #bottomHud { transform: translateY(14px); }
+    #restoreHudBtn {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s;
+    }
+    body.pure-view #restoreHudBtn {
+      opacity: 0.48;
+      visibility: visible;
+    }
+    body.pure-view #restoreHudBtn:hover {
+      opacity: 1;
+    }
+    /* Custom Scrollbar for small mobile screens */
+    .scene::-webkit-scrollbar,
+    #glossaryList::-webkit-scrollbar,
+    #mapBody::-webkit-scrollbar { width: 3px; }
+    .scene::-webkit-scrollbar-thumb,
+    #glossaryList::-webkit-scrollbar-thumb,
+    #mapBody::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.28); border-radius: 3px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
+    /* Accessibility: prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .scene {
+        transform: none !important;
+      }
+      .scene .reveal {
+        transform: none !important;
+      }
+      .svg-stroke-anim {
+        stroke-dashoffset: 0 !important;
+      }
+      .seal-stamp.stamped {
+        transform: scale(1) rotate(-6deg) !important;
+      }
+    }
+  </style>
+</head>
+<body class="show-trans">
+
+  <!-- Procedural Atmospheric Canvas -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Top Minimalist HUD -->
+  <header id="topHud" class="hud-element fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 sm:px-8 py-3.5 sm:py-4 gap-2">
+    <!-- Left Emblem -->
+    <div id="brandEmblem" class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+      <div class="w-8 h-8 rounded border border-[#D4AF37]/45 bg-[#141519]/85 flex items-center justify-center text-sm font-bold text-[#E8C96F] shadow-inner">
+        就
+      </div>
+      <div id="brandSubtitles" class="flex flex-col">
+        <span class="text-xs tracking-[0.24em] text-[#D4AF37]/90 font-semibold">文言实词视觉剧场</span>
+        <span class="font-mono-meta text-[10px] tracking-widest text-[#8C887D]">ARCHIVE · 46 // JIU</span>
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center justify-end flex-wrap gap-1.5 sm:gap-2 ml-auto">
+      <!-- Auto-Play Toggle -->
+      <button id="autoPlayBtn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D4AF37]/30 bg-[#141519]/80 hover:border-[#D4AF37]/80 text-[11px] sm:text-xs text-[#EAE3D2] transition-all" title="自动放映 / 暂停 (Space)">
+        <span id="autoPlayDot" class="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/50"></span>
+        <span id="autoPlayLabel">自动放映</span>
+      </button>
+
+      <!-- Global Modern Translation Toggle (T) -->
+      <button id="transToggleBtn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D4AF37]/75 bg-[#D4AF37]/15 hover:border-[#E8C96F] text-[11px] sm:text-xs text-[#E8C96F] transition-all" title="显隐白话译文 (快捷键 T)">
+        <span id="transToggleDot" class="w-1.5 h-1.5 rounded-full bg-[#E8C96F] shadow-[0_0_6px_#E8C96F]"></span>
+        <span>白话译文</span>
+      </button>
+
+      <!-- 25-Word Lexicon Button (G) -->
+      <button id="glossaryBtn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D4AF37]/25 bg-[#141519]/80 hover:border-[#D4AF37]/80 text-[11px] sm:text-xs text-[#EAE3D2] transition-all" title="古义词库 · 随身笺 (快捷键 G)">
+        <span>词库</span>
+        <span id="glossaryCountBadge" class="font-mono-meta text-[10px] px-1.5 py-0.5 rounded-full bg-[#D4AF37]/20 text-[#E8C96F] border border-[#D4AF37]/35 leading-none">25</span>
+      </button>
+
+      <!-- Semantic Map Button -->
+      <button id="mapBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D4AF37]/25 bg-[#141519]/80 hover:border-[#D4AF37]/80 text-[11px] sm:text-xs text-[#EAE3D2] transition-all" title="语义星链总览">
+        星链总览
+      </button>
+
+      <!-- Sound Toggle -->
+      <button id="soundBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-[#D4AF37]/25 bg-[#141519]/80 hover:border-[#D4AF37]/80 flex items-center justify-center text-[#D4AF37] transition-all" title="音效开关（交互后启音）" aria-label="音效开关">
+        <svg id="soundOnIcon" class="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="soundOffIcon" class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+
+      <!-- Pure View Toggle -->
+      <button id="pureViewBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-[#D4AF37]/25 bg-[#141519]/80 hover:border-[#D4AF37]/80 flex items-center justify-center text-[#D4AF37] transition-all" title="隐藏界面 / 纯享模式 (快捷键 H)" aria-label="隐藏界面">
+        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Restore HUD Button (Visible only in Pure View) -->
+  <button id="restoreHudBtn" type="button" class="fixed top-4 right-4 z-40 px-3 py-1.5 rounded-full border border-[#D4AF37]/45 bg-[#0B0C0E]/85 text-[11px] tracking-widest text-[#D4AF37]" title="退出纯享模式 (H)">
+    显示界面 · H
+  </button>
+
+  <!-- MAIN STAGE: 8 CHOREOGRAPHED SCENES -->
+  <main id="stage" class="relative w-full h-full">
+
+    <!-- SCENE 0: PROLOGUE · 破局 · 望文生义陷阱 -->
+    <section class="scene active" data-scene="0" aria-label="破局：望文生义陷阱">
+      <div class="max-w-3xl w-full text-center flex flex-col items-center">
+        <div class="reveal font-mono-meta text-[11px] tracking-[0.32em] text-[#D4AF37]/80 uppercase mb-4">
+          PROLOGUE · 破局 · 望文生义陷阱
+        </div>
+
+        <div class="reveal reveal-d1 obsidian-card rounded-2xl px-5 sm:px-10 py-6 sm:py-9 mb-7 w-full">
+          <p class="text-xl sm:text-3xl leading-relaxed sm:leading-loose tracking-wider font-light text-[#F3ECE0]">
+            「故木<span class="gloss-word" data-gloss="受绳">受绳</span>则直，<span class="gloss-word" data-gloss="金">金</span><span class="text-gold-foil font-bold text-2xl sm:text-4xl mx-1">就</span><span class="gloss-word" data-gloss="砺">砺</span>则利。」
+          </p>
+          <div class="trans-box">
+            <div class="pt-3 border-t border-[#D4AF37]/15 text-xs sm:text-sm text-[#A39B8B] leading-relaxed text-left sm:text-center">
+              译：所以木材经墨线量过就会取直，金属刀具<strong class="text-[#E8C96F] font-normal">靠近</strong>磨刀石磨砺就会变得锋利。
+            </div>
+          </div>
+          <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
+            <span class="text-[11px] tracking-wider text-[#D4AF37]/75">点击金色虚线词可查古义</span>
+            <span class="tracking-[0.18em] text-[#8C887D]">—— 荀子《劝学》</span>
+          </div>
+        </div>
+
+        <!-- Interactive/Auto-animated Trap -->
+        <div id="trapContainer" class="reveal reveal-d2 flex flex-col items-center cursor-pointer" title="点击斩断误区">
+          <div class="trap-wrapper px-4 sm:px-5 py-2">
+            <span class="trap-text text-base sm:text-2xl tracking-[0.14em] sm:tracking-[0.18em] text-[#B8AFA0]">
+              现代直觉：就 ＝ <span class="text-[#EAE3D2] font-semibold">就、便（副词）</span>？
+            </span>
+            <div class="slash-line"></div>
+          </div>
+
+          <div id="trapPunchline" class="mt-4 opacity-0 translate-y-2 transition-all duration-700 px-2">
+            <p class="text-base sm:text-xl text-cinnabar-glow font-medium tracking-wider">
+              「难道是“金属便磨刀石就锋利”？名主语后哪能硬接副词！」
+            </p>
+            <p class="mt-2 text-xs sm:text-sm text-[#9A9488] tracking-wider leading-relaxed max-w-xl mx-auto">
+              现代汉语里「就」多作虚化副词，但在先秦文言中它首先是动作感极强的动词。要彻底掌握「就」，必须回到它的造字本源。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 1: ACT I · 溯源 · 会意解字 -->
+    <section class="scene" data-scene="1" aria-label="溯源：会意解字">
+      <div class="max-w-4xl w-full flex flex-col items-center text-center">
+        <div class="reveal font-mono-meta text-[11px] tracking-[0.32em] text-[#D4AF37]/80 uppercase mb-5">
+          ACT I · 溯源 · 会意解字
+        </div>
+
+        <div class="reveal reveal-d1 grid grid-cols-1 md:grid-cols-3 gap-6 items-center w-full obsidian-card rounded-2xl p-5 sm:p-9">
+          <!-- Left: SVG Pictograph / Seal-Script Anatomy of 就 (京 + 尤) -->
+          <div class="flex flex-col items-center justify-center">
+            <svg viewBox="0 0 210 210" class="w-40 h-40 sm:w-48 sm:h-48 overflow-visible" aria-label="就字小篆构形：左京右尤">
+              <defs>
+                <linearGradient id="bronzeGradJiu" gradientUnits="userSpaceOnUse" x1="18" y1="20" x2="192" y2="192">
+                  <stop offset="0%" stop-color="#F5E1A4"/>
+                  <stop offset="50%" stop-color="#D4AF37"/>
+                  <stop offset="100%" stop-color="#8C6D32"/>
+                </linearGradient>
+                <linearGradient id="terraceFill" gradientUnits="userSpaceOnUse" x1="30" y1="30" x2="110" y2="180">
+                  <stop offset="0%" stop-color="rgba(232,201,111,0.18)"/>
+                  <stop offset="100%" stop-color="rgba(212,175,55,0.02)"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Architectural Meridian Ring -->
+              <circle cx="105" cy="105" r="88" fill="none" stroke="rgba(212,175,55,0.14)" stroke-width="1" stroke-dasharray="4 6"/>
+              <line x1="108" y1="24" x2="108" y2="186" stroke="rgba(212,175,55,0.22)" stroke-width="1" stroke-dasharray="2 5"/>
+
+              <!-- Left Radical: 京 (High Pavilion atop a Mound) -->
+              <g id="svgJingGroup" class="transition-all">
+                <!-- Spire & Roof -->
+                <path class="svg-stroke-anim" d="M 62 34 L 62 50 M 32 54 L 92 54" fill="none" stroke="url(#bronzeGradJiu)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Upper Pavilion Chamber (口) -->
+                <path class="svg-stroke-anim" d="M 42 70 L 82 70 L 82 104 L 42 104 Z" fill="url(#terraceFill)" stroke="url(#bronzeGradJiu)" stroke-width="4.5" stroke-linejoin="round"/>
+                <!-- High Terrace Pillars & Mound (小 / 高台基座) -->
+                <path class="svg-stroke-anim svg-stroke-delay" d="M 62 104 L 62 164 M 44 122 L 32 154 M 80 122 L 92 154 M 26 168 L 96 168" fill="none" stroke="url(#bronzeGradJiu)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+
+              <!-- Right Radical: 尤 (Extraordinary / Towering Peak) -->
+              <g id="svgYouGroup" class="transition-all">
+                <!-- Horizontal beam -->
+                <path class="svg-stroke-anim svg-stroke-delay" d="M 122 76 L 182 76" fill="none" stroke="url(#bronzeGradJiu)" stroke-width="5" stroke-linecap="round"/>
+                <!-- Left sweeping leg -->
+                <path class="svg-stroke-anim svg-stroke-delay" d="M 150 42 L 150 96 C 148 128, 136 154, 118 170" fill="none" stroke="url(#bronzeGradJiu)" stroke-width="5" stroke-linecap="round"/>
+                <!-- Right curving hook reaching upward -->
+                <path class="svg-stroke-anim svg-stroke-delay-2" d="M 152 96 L 152 152 C 152 168, 162 172, 178 172 C 188 172, 190 164, 190 152" fill="none" stroke="url(#bronzeGradJiu)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Accent dot (异于凡) -->
+                <circle cx="174" cy="48" r="4.5" fill="#D94A38" opacity="0.9"/>
+              </g>
+            </svg>
+            <span class="font-mono-meta text-[10px] tracking-[0.22em] text-[#8C887D] mt-1">《说文》小篆构形 · 点击右侧构件高亮</span>
+          </div>
+
+          <!-- Center: Radical Breakdown -->
+          <div class="flex flex-col gap-3 text-left border-y md:border-y-0 md:border-x border-[#D4AF37]/15 py-4 md:py-2 md:px-5">
+            <div class="radical-card rounded-xl p-3 border border-transparent" data-radical="jing" title="点击高亮左部「京」">
+              <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-bold text-[#E8C96F]">京</span>
+                <span class="text-xs font-mono-meta text-[#8C887D]">jīng · 左部（形旁）</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[#CFC7B8] mt-1 leading-relaxed">
+                象形字，像建于高丘之上的<span class="text-[#E8C96F]">高台宫观</span>，引申指高处、高大目标。
+              </p>
+            </div>
+            <div class="w-full h-px bg-[#D4AF37]/15"></div>
+            <div class="radical-card rounded-xl p-3 border border-transparent" data-radical="you" title="点击高亮右部「尤」">
+              <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-bold text-[#E8C96F]">尤</span>
+                <span class="text-xs font-mono-meta text-[#8C887D]">yóu · 右部（会意兼声）</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[#CFC7B8] mt-1 leading-relaxed">
+                《说文解字》释「<span class="text-[#E8C96F]">尤，异于凡也</span>」，表特异高耸；合「京」为趋向高处。
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Monumental Character -->
+          <div class="flex flex-col items-center justify-center">
+            <div class="text-8xl sm:text-9xl font-black text-gold-foil leading-none select-none">就</div>
+            <div class="mt-4 px-3 py-1 rounded border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-xs tracking-[0.18em] text-[#E8C96F]">
+              会意兼形声 · 趋向高处
+            </div>
+            <p class="mt-2.5 font-mono-meta text-[11px] text-[#8C887D]">《说文》：就，高也。从京，从尤。</p>
+          </div>
+        </div>
+
+        <p class="reveal reveal-d2 mt-6 text-sm sm:text-lg tracking-wider text-[#EAE3D2] leading-relaxed">
+          本义：<span class="text-gold-foil font-semibold">趋向高处、往高处去</span> —— 由此展开「靠近」「赴往」「就任」「成就」四重实义与「即使」虚化义。
+        </p>
+      </div>
+    </section>
+
+    <!-- SCENE 2: ACT II · 义项一 · 靠近 / 接近 -->
+    <section class="scene" data-scene="2" aria-label="义项一：靠近、接近">
+      <div class="max-w-3xl w-full flex flex-col items-center">
+        <div class="reveal flex items-center gap-2.5 mb-3">
+          <span class="font-mono-meta text-[11px] tracking-[0.28em] text-[#D4AF37]/80">ACT II · 义项一</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#E8C96F]">本义引申 · 空间趋近</span>
+        </div>
+
+        <!-- Derivation Chain -->
+        <div class="reveal reveal-d1 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm tracking-widest text-[#A39B8B] mb-4">
+          <span class="px-2.5 py-1 rounded bg-[#1A1B20] border border-[#D4AF37]/20">趋向高处</span>
+          <span class="text-[#D4AF37]/70">── 缩短距离 ──▶</span>
+          <span class="px-2.5 py-1 rounded bg-[#D4AF37]/15 border border-[#D4AF37]/50 text-[#E8C96F] font-semibold">靠近 / 接近</span>
+        </div>
+
+        <h2 class="reveal reveal-d1 text-3xl sm:text-5xl font-bold text-gold-foil tracking-[0.18em] mb-5">
+          靠近 · 接近
+        </h2>
+
+        <div class="reveal reveal-d2 w-full grid grid-cols-1 gap-4">
+          <div class="obsidian-card rounded-xl p-5 sm:p-7">
+            <p class="text-lg sm:text-2xl tracking-wider text-[#F3ECE0] leading-relaxed">
+              「此人可<span class="text-gold-foil font-bold">就</span>见，不可<span class="gloss-word" data-gloss="屈致">屈致</span>也。」
+            </p>
+            <div class="trans-box">
+              <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+                译：这个人可以<strong class="text-[#E8C96F] font-normal">靠近</strong>（亲自登门）拜见，不能委屈他召他前来。
+              </div>
+            </div>
+            <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 陈寿《三国志·诸葛亮传》（《隆中对》）</div>
+          </div>
+
+          <div class="obsidian-card rounded-xl p-5 sm:p-7">
+            <p class="text-lg sm:text-2xl tracking-wider text-[#F3ECE0] leading-relaxed">
+              「<span class="gloss-word" data-gloss="三径">三径</span><span class="text-gold-foil font-bold">就</span>荒，松菊<span class="gloss-word" data-gloss="犹">犹</span>存。」
+            </p>
+            <div class="trans-box">
+              <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+                译：院中几条小路已<strong class="text-[#E8C96F] font-normal">接近</strong>荒芜，但青松与秋菊依然留存。
+              </div>
+            </div>
+            <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 陶渊明《归去来兮辞》</div>
+          </div>
+        </div>
+
+        <!-- Syntactic Tip -->
+        <div class="reveal reveal-d3 tip-ribbon rounded-xl px-4 sm:px-5 py-3 mt-4 w-full text-xs sm:text-sm text-[#CFC7B8] leading-relaxed">
+          <span class="text-[#E8C96F] font-semibold mr-1.5">判定技巧</span>「就 + 人/物（砺、见、有道）」译为<strong class="text-[#EAE3D2] font-normal">靠近、接近</strong>；「就 + 状态词（荒、朽）」译为<strong class="text-[#EAE3D2] font-normal">接近于、将近</strong>。
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: ACT III · 义项二 · 赴 / 前往 -->
+    <section class="scene" data-scene="3" aria-label="义项二：赴、前往">
+      <div class="max-w-3xl w-full flex flex-col items-center">
+        <div class="reveal flex items-center gap-2.5 mb-3">
+          <span class="font-mono-meta text-[11px] tracking-[0.28em] text-[#D4AF37]/80">ACT III · 义项二</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] border border-[#5A7D7C]/60 bg-[#5A7D7C]/15 text-[#9CC2C1]">动态延伸 · 趋向目标</span>
+        </div>
+
+        <!-- Derivation Chain -->
+        <div class="reveal reveal-d1 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm tracking-widest text-[#A39B8B] mb-4">
+          <span class="px-2.5 py-1 rounded bg-[#1A1B20] border border-[#D4AF37]/20">靠近</span>
+          <span class="text-[#9CC2C1]/80">── 迈步赴往 ──▶</span>
+          <span class="px-2.5 py-1 rounded bg-[#5A7D7C]/20 border border-[#5A7D7C]/60 text-[#9CC2C1] font-semibold">赴 / 前往 / 登上</span>
+        </div>
+
+        <h2 class="reveal reveal-d1 text-3xl sm:text-5xl font-bold text-gold-foil tracking-[0.18em] mb-5">
+          赴 · 前往
+        </h2>
+
+        <div class="reveal reveal-d2 w-full grid grid-cols-1 gap-4">
+          <div class="obsidian-card rounded-xl p-5 sm:p-7">
+            <p class="text-lg sm:text-2xl tracking-wider text-[#F3ECE0] leading-relaxed">
+              「<span class="gloss-word" data-gloss="于是">于是</span>荆轲<span class="text-gold-foil font-bold">就</span>车而去，<span class="gloss-word" data-gloss="终已">终已</span>不<span class="gloss-word" data-gloss="顾">顾</span>。」
+            </p>
+            <div class="trans-box">
+              <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+                译：在这时荆轲<strong class="text-[#E8C96F] font-normal">登上</strong>（前往）马车离去，始终没有回头看一眼。
+              </div>
+            </div>
+            <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 《战国策·荆轲刺秦王》</div>
+          </div>
+
+          <div class="obsidian-card rounded-xl p-5 sm:p-7">
+            <p class="text-lg sm:text-2xl tracking-wider text-[#F3ECE0] leading-relaxed">
+              「臣知欺大王之罪<span class="gloss-word" data-gloss="当诛">当诛</span>，臣请<span class="text-gold-foil font-bold">就</span><span class="gloss-word" data-gloss="汤镬">汤镬</span>。」
+            </p>
+            <div class="trans-box">
+              <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+                译：我知道欺骗大王的罪过应当处死，我请求<strong class="text-[#E8C96F] font-normal">前往接受</strong>滚汤烹煮之刑。
+              </div>
+            </div>
+            <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 司马迁《史记·廉颇蔺相如列传》</div>
+          </div>
+        </div>
+
+        <!-- Syntactic Tip -->
+        <div class="reveal reveal-d3 tip-ribbon rounded-xl px-4 sm:px-5 py-3 mt-4 w-full text-xs sm:text-sm text-[#CFC7B8] leading-relaxed">
+          <span class="text-[#9CC2C1] font-semibold mr-1.5">判定技巧</span>「就 + 车/席/馆/死地/汤镬」构成动宾短语，表示主动<strong class="text-[#EAE3D2] font-normal">前往、走向、登上</strong>某处或赴某事。
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4: ACT IV · 义项三 · 就任 / 担任 (高考高频) -->
+    <section class="scene" data-scene="4" aria-label="义项三：就任、担任">
+      <div class="max-w-3xl w-full flex flex-col items-center">
+        <div class="reveal flex items-center gap-2.5 mb-3">
+          <span class="font-mono-meta text-[11px] tracking-[0.28em] text-[#D94A38]/90">ACT IV · 义项三 · 高考高频</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] border border-[#D94A38]/45 bg-[#D94A38]/12 text-[#F28B7E]">官场特化 · 史传必考</span>
+        </div>
+
+        <!-- Derivation Chain -->
+        <div class="reveal reveal-d1 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm tracking-widest text-[#A39B8B] mb-4">
+          <span class="px-2.5 py-1 rounded bg-[#1A1B20] border border-[#D4AF37]/20">赴、前往</span>
+          <span class="text-[#D94A38]/80">── 赴任官职 ──▶</span>
+          <span class="px-2.5 py-1 rounded bg-[#D94A38]/15 border border-[#D94A38]/50 text-[#F28B7E] font-semibold">就任 / 担任</span>
+        </div>
+
+        <h2 class="reveal reveal-d1 text-3xl sm:text-5xl font-bold text-gold-foil tracking-[0.18em] mb-5">
+          就任 · 担任
+        </h2>
+
+        <div class="reveal reveal-d2 w-full grid grid-cols-1 gap-4">
+          <div class="obsidian-card rounded-xl p-5 sm:p-7">
+            <p class="text-lg sm:text-2xl tracking-wider text-[#F3ECE0] leading-relaxed">
+              「臣<span class="gloss-word" data-gloss="具">具</span>以<span class="gloss-word" data-gloss="表闻">表闻</span>，<span class="gloss-word" data-gloss="辞">辞</span>不<span class="text-cinnabar-glow font-bold">就</span>职。」
+            </p>
+            <div class="trans-box">
+              <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+                译：我详细地用奏表上报情况，推辞不去<strong class="text-[#F28B7E] font-normal">就任</strong>官职。
+              </div>
+            </div>
+            <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 李密《陈情表》</div>
+          </div>
+
+          <div class="obsidian-card rounded-xl p-5 sm:p-7">
+            <p class="text-lg sm:text-2xl tracking-wider text-[#F3ECE0] leading-relaxed">
+              「连<span class="gloss-word" data-gloss="辟">辟</span><span class="gloss-word" data-gloss="公府">公府</span>不<span class="text-cinnabar-glow font-bold">就</span>。」
+            </p>
+            <div class="trans-box">
+              <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+                译：朝廷官署接连征召他去做官，他都没有去<strong class="text-[#F28B7E] font-normal">就任</strong>。
+              </div>
+            </div>
+            <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 范晔《后汉书·张衡传》</div>
+          </div>
+        </div>
+
+        <!-- Syntactic Tip -->
+        <div class="reveal reveal-d3 tip-ribbon-cinnabar rounded-xl px-4 sm:px-5 py-3 mt-4 w-full text-xs sm:text-sm text-[#CFC7B8] leading-relaxed">
+          <span class="text-[#F28B7E] font-semibold mr-1.5">判定技巧</span>史传人物遇「辟、征、召、举、除」等授官语境，后接「不就 / 就职 / 就官」，必译<strong class="text-[#EAE3D2] font-normal">就任、担任官职</strong>。
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: ACT V · 义项四 · 完成 / 成就 -->
+    <section class="scene" data-scene="5" aria-label="义项四：完成、成就">
+      <div class="max-w-3xl w-full flex flex-col items-center">
+        <div class="reveal flex items-center gap-2.5 mb-3">
+          <span class="font-mono-meta text-[11px] tracking-[0.28em] text-[#D4AF37]/80">ACT V · 义项四</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#E8C96F]">结果引申 · 功成业就</span>
+        </div>
+
+        <!-- Derivation Chain -->
+        <div class="reveal reveal-d1 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm tracking-widest text-[#A39B8B] mb-4">
+          <span class="px-2.5 py-1 rounded bg-[#1A1B20] border border-[#D4AF37]/20">趋向终点</span>
+          <span class="text-[#D4AF37]/70">── 抵达圆满 ──▶</span>
+          <span class="px-2.5 py-1 rounded bg-[#D4AF37]/15 border border-[#D4AF37]/50 text-[#E8C96F] font-semibold">完成 / 成就</span>
+        </div>
+
+        <h2 class="reveal reveal-d1 text-3xl sm:text-5xl font-bold text-gold-foil tracking-[0.18em] mb-5">
+          完成 · 成就
+        </h2>
+
+        <div class="reveal reveal-d2 w-full grid grid-cols-1 gap-4">
+          <div class="obsidian-card rounded-xl p-5 sm:p-7">
+            <p class="text-lg sm:text-2xl tracking-wider text-[#F3ECE0] leading-relaxed">
+              「河海<span class="gloss-word" data-gloss="不择">不择</span>细流，故能<span class="text-gold-foil font-bold">就</span>其深。」
+            </p>
+            <div class="trans-box">
+              <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+                译：江河大海不舍弃细小的水流，所以能够<strong class="text-[#E8C96F] font-normal">成就</strong>它的深广。
+              </div>
+            </div>
+            <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 李斯《谏逐客书》</div>
+          </div>
+
+          <div class="obsidian-card rounded-xl p-5 sm:p-7">
+            <p class="text-lg sm:text-2xl tracking-wider text-[#F3ECE0] leading-relaxed">
+              「<span class="gloss-word" data-gloss="自是">自是</span>指物作诗<span class="gloss-word" data-gloss="立">立</span><span class="text-gold-foil font-bold">就</span>，其<span class="gloss-word" data-gloss="文理">文理</span>皆有可观者。」
+            </p>
+            <div class="trans-box">
+              <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+                译：从此指定事物让他作诗，他立刻就能<strong class="text-[#E8C96F] font-normal">完成</strong>，诗的文采和道理都有值得欣赏的地方。
+              </div>
+            </div>
+            <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 王安石《伤仲永》</div>
+          </div>
+        </div>
+
+        <!-- Syntactic Tip -->
+        <div class="reveal reveal-d3 tip-ribbon rounded-xl px-4 sm:px-5 py-3 mt-4 w-full text-xs sm:text-sm text-[#CFC7B8] leading-relaxed">
+          <span class="text-[#E8C96F] font-semibold mr-1.5">判定技巧</span>与「成、立、事、功、诗」呼应（如「一蹴而就」「功成业就」），或带抽象结果宾语，译为<strong class="text-[#EAE3D2] font-normal">完成、成就</strong>。
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 6: ACT VI · 高考高频考点 · 即使 / 古今异义辨析 -->
+    <section class="scene" data-scene="6" aria-label="高考高频考点：即使与古今异义">
+      <div class="max-w-3xl w-full flex flex-col items-center text-center">
+        <div class="reveal flex items-center gap-2.5 mb-3">
+          <span class="font-mono-meta text-[11px] tracking-[0.28em] text-[#D94A38]">ACT VI · 高考高频考点</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] border border-[#D94A38]/60 bg-[#D94A38]/20 text-[#FFD0C8] font-semibold">古今异义 · 实词虚化</span>
+        </div>
+
+        <!-- Derivation Chain -->
+        <div class="reveal reveal-d1 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm tracking-widest text-[#A39B8B] mb-4">
+          <span class="px-2.5 py-1 rounded bg-[#1A1B20] border border-[#D4AF37]/20">趋近假设（动）</span>
+          <span class="text-[#D94A38]">── 实词虚化 ──▶</span>
+          <span class="px-2.5 py-1 rounded bg-[#D94A38]/20 border border-[#D94A38]/60 text-[#FFD0C8] font-semibold">即使 / 纵使（连）</span>
+        </div>
+
+        <h2 class="reveal reveal-d1 text-3xl sm:text-5xl font-bold text-cinnabar-glow tracking-[0.15em] mb-5">
+          即使 · 纵使
+        </h2>
+
+        <div class="reveal reveal-d2 obsidian-card-cinnabar rounded-2xl p-6 sm:p-8 w-full text-left">
+          <p class="text-lg sm:text-2xl leading-relaxed tracking-wider text-[#F3ECE0] font-medium text-center">
+            「法孝直若在，则能<span class="gloss-word" data-gloss="制">制</span>主上，令不东行；<br class="hidden sm:inline"><span class="text-cinnabar-glow font-bold text-2xl sm:text-3xl mx-0.5">就</span>复东行，必不<span class="gloss-word" data-gloss="倾危">倾危</span>矣。」
+          </p>
+          <div class="trans-box">
+            <div class="text-xs sm:text-sm text-[#CFC7B8] leading-relaxed text-center">
+              译：法孝直如果还在世，就能劝阻主上不向东出兵；<strong class="text-[#F28B7E] font-semibold">即使</strong>再次向东出兵，也一定不会陷入倾覆危亡的境地。
+            </div>
+          </div>
+          <div class="mt-4 pt-3.5 border-t border-[#D94A38]/25 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#A39B8B]">
+            <span><strong class="text-[#FFD0C8] font-semibold">古今辨析：</strong>今义副词「就、便」属近代白话用法（古文表“就、便”多用「即、乃、则」）；古文句首「就 / 就复 / 就使」表让步假设<strong class="text-[#F28B7E]">即使</strong>。</span>
+            <span class="shrink-0 text-[#8C887D]">—— 陈寿《三国志·法正传》</span>
+          </div>
+        </div>
+
+        <!-- Syntactic Tip -->
+        <div class="reveal reveal-d3 tip-ribbon-cinnabar rounded-xl px-4 sm:px-5 py-3 mt-4 w-full text-xs sm:text-sm text-[#CFC7B8] text-left leading-relaxed">
+          <span class="text-[#FFD0C8] font-semibold mr-1.5">判定技巧</span>置于分句之首，后文常有「必、亦、尚」呼应让步推理，译<strong class="text-[#EAE3D2] font-normal">即使、纵使</strong>；切勿受现代汉语干扰误译为副词「就、便」。
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 7: FINALE · 语境试炼 · 印鉴断义 -->
+    <section class="scene" data-scene="7" aria-label="语境试炼：印鉴断义">
+      <div class="max-w-3xl w-full flex flex-col items-center">
+        <div class="reveal flex items-center justify-between w-full mb-4 px-1 gap-2">
+          <span class="font-mono-meta text-[11px] tracking-[0.26em] text-[#D4AF37]/80">FINALE · 语境试炼 · 印鉴断义</span>
+          <div class="flex items-center gap-3 font-mono-meta text-xs">
+            <span id="quizScoreBadge" class="text-[#E8C96F] bg-[#D4AF37]/12 border border-[#D4AF37]/30 px-2.5 py-0.5 rounded-full">得分 0 / 5</span>
+            <span id="quizProgress" class="text-[#D4AF37]">01 / 05</span>
+          </div>
+        </div>
+
+        <!-- Quiz Card -->
+        <div id="quizCard" class="reveal reveal-d1 obsidian-card rounded-2xl p-5 sm:p-9 w-full relative overflow-hidden">
+          <!-- Stamp Overlay -->
+          <div id="quizStamp" class="seal-stamp absolute top-5 right-5 w-14 h-14 text-2xl font-bold pointer-events-none">
+            确
+          </div>
+
+          <div class="flex items-center justify-between gap-3 mb-2 pr-14">
+            <div class="text-xs tracking-[0.18em] text-[#8C887D]" id="quizSource">—— 出处</div>
+            <button id="quizTransBtn" type="button" class="px-2.5 py-0.5 rounded-full border border-[#D4AF37]/35 bg-[#141519]/80 hover:border-[#E8C96F] text-[11px] text-[#E8C96F] tracking-wider transition-all shrink-0">
+              译文
+            </button>
+          </div>
+
+          <!-- Block-level inline flow -->
+          <p id="quizSentence" class="text-xl sm:text-3xl leading-relaxed tracking-wider text-[#F3ECE0] pr-12 min-h-[4.2rem]">
+            加载中...
+          </p>
+
+          <!-- Per-question Modern Translation -->
+          <div class="trans-box">
+            <div id="quizTransText" class="pt-3 border-t border-[#D4AF37]/15 text-xs sm:text-sm text-[#A39B8B] leading-relaxed"></div>
+          </div>
+
+          <!-- Feedback / Hint Area -->
+          <div id="quizFeedback" class="mt-4 min-h-[2.4rem] text-xs sm:text-sm tracking-wide text-[#A39B8B] transition-all leading-relaxed">
+            请择一青铜印鉴，判定句中「就」之确义。
+          </div>
+
+          <!-- 5 Bronze Seal Options -->
+          <div id="quizOptions" class="mt-5 grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
+            <button type="button" class="seal-btn rounded-lg py-3 px-2 text-xs sm:text-sm font-medium tracking-wider" data-ans="靠近接近">靠近接近</button>
+            <button type="button" class="seal-btn rounded-lg py-3 px-2 text-xs sm:text-sm font-medium tracking-wider" data-ans="赴、前往">赴、前往</button>
+            <button type="button" class="seal-btn rounded-lg py-3 px-2 text-xs sm:text-sm font-medium tracking-wider" data-ans="就任官职">就任官职</button>
+            <button type="button" class="seal-btn rounded-lg py-3 px-2 text-xs sm:text-sm font-medium tracking-wider" data-ans="完成成就">完成成就</button>
+            <button type="button" class="seal-btn rounded-lg py-3 px-2 text-xs sm:text-sm font-medium tracking-wider col-span-2 sm:col-span-1" data-ans="即使纵使">即使纵使</button>
+          </div>
+        </div>
+
+        <!-- Completion Summary (Hidden until finished) -->
+        <div id="quizSummary" class="hidden obsidian-card rounded-2xl p-7 sm:p-10 w-full text-center flex-col items-center">
+          <div id="summarySeal" class="seal-stamp stamped w-20 h-20 text-3xl font-bold mb-5">通</div>
+          <h3 class="text-2xl sm:text-3xl font-bold text-gold-foil tracking-[0.2em]">五义贯通 · 印鉴已成</h3>
+          <p id="summaryScoreText" class="mt-3 font-mono-meta text-sm text-[#E8C96F] tracking-widest">
+            首次命中：5 / 5 题
+          </p>
+          <p class="mt-2 text-xs sm:text-sm text-[#B8AFA0] tracking-wider max-w-md leading-relaxed">
+            从「京（高台）＋ 尤（特异）」的造字本源出发，你已完整贯通「就」在高考文言文中的五重核心语义。
+          </p>
+          <div class="mt-7 flex flex-wrap justify-center gap-3">
+            <button id="replayQuizBtn" type="button" class="px-5 py-2.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-sm text-[#E8C96F] tracking-widest transition-all">
+              再试一次
+            </button>
+            <button id="restartAllBtn" type="button" class="px-5 py-2.5 rounded-full border border-[#EAE3D2]/25 hover:border-[#EAE3D2]/60 text-sm text-[#EAE3D2] tracking-widest transition-all">
+              重温全剧
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Minimalist Navigation & Progress HUD -->
+  <footer id="bottomHud" class="hud-element fixed bottom-0 left-0 right-0 z-30 flex flex-col bg-gradient-to-t from-[#0B0C0E]/90 via-[#0B0C0E]/55 to-transparent pt-3">
+    <div class="flex items-center justify-between px-4 sm:px-8 pb-3">
+      <!-- Prev Button -->
+      <button id="prevBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs tracking-widest text-[#A39B8B] hover:text-[#E8C96F] transition-colors disabled:opacity-25">
+        <span>←</span><span class="hidden sm:inline">上一幕</span>
+      </button>
+
+      <!-- Scene Dots -->
+      <div id="sceneDots" class="flex items-center gap-2 sm:gap-3" role="tablist" aria-label="剧幕进度">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Next Button -->
+      <button id="nextBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs tracking-widest text-[#A39B8B] hover:text-[#E8C96F] transition-colors disabled:opacity-25">
+        <span class="hidden sm:inline">下一幕</span><span>→</span>
+      </button>
+    </div>
+
+    <!-- Thin Glowing Auto-Play Progress Bar -->
+    <div class="w-full h-[2px] bg-[#D4AF37]/10 relative overflow-hidden">
+      <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-[#8C6D32] via-[#E8C96F] to-[#D94A38] shadow-[0_0_10px_#E8C96F]"></div>
+    </div>
+  </footer>
+
+  <!-- Semantic Constellation Map Modal -->
+  <div id="mapModal" class="fixed inset-0 z-50 bg-[#07080A]/90 backdrop-blur-md hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+    <div class="obsidian-card rounded-2xl max-w-2xl w-full max-h-[86vh] flex flex-col overflow-hidden relative">
+      <div class="flex items-center justify-between border-b border-[#D4AF37]/20 px-5 sm:px-7 py-4 shrink-0">
+        <div>
+          <h3 id="mapModalTitle" class="text-lg sm:text-xl font-bold text-gold-foil tracking-[0.2em]">「就」语义星链总览</h3>
+          <p class="font-mono-meta text-[10px] text-[#8C887D] mt-0.5">ARCHIVE · 46 // 点击任意节点直达对应剧幕</p>
+        </div>
+        <button id="closeMapBtn" type="button" class="w-8 h-8 rounded-full border border-[#D4AF37]/30 flex items-center justify-center text-[#D4AF37] hover:bg-[#D4AF37]/15" aria-label="关闭星链总览">✕</button>
+      </div>
+
+      <div id="mapBody" class="p-5 sm:p-7 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+        <button type="button" class="map-jump p-3.5 rounded-xl border border-[#D4AF37]/20 bg-[#141519]/75 hover:border-[#D4AF37]/70 transition-all text-left" data-target="0">
+          <div class="text-[10px] font-mono-meta text-[#D4AF37]">00 · PROLOGUE</div>
+          <div class="text-sm font-semibold text-[#EAE3D2] mt-0.5">破局 · 望文生义陷阱（金就砺则利）</div>
+        </button>
+        <button type="button" class="map-jump p-3.5 rounded-xl border border-[#D4AF37]/20 bg-[#141519]/75 hover:border-[#D4AF37]/70 transition-all text-left" data-target="1">
+          <div class="text-[10px] font-mono-meta text-[#D4AF37]">01 · ORIGIN</div>
+          <div class="text-sm font-semibold text-[#EAE3D2] mt-0.5">溯源 · 京（高台）＋ 尤（特异）</div>
+        </button>
+        <button type="button" class="map-jump p-3.5 rounded-xl border border-[#D4AF37]/20 bg-[#141519]/75 hover:border-[#D4AF37]/70 transition-all text-left" data-target="2">
+          <div class="text-[10px] font-mono-meta text-[#E8C96F]">02 · 本义引申</div>
+          <div class="text-sm font-semibold text-[#EAE3D2] mt-0.5">靠近 / 接近（三径就荒）</div>
+        </button>
+        <button type="button" class="map-jump p-3.5 rounded-xl border border-[#5A7D7C]/35 bg-[#141519]/75 hover:border-[#9CC2C1] transition-all text-left" data-target="3">
+          <div class="text-[10px] font-mono-meta text-[#9CC2C1]">03 · 动态延伸</div>
+          <div class="text-sm font-semibold text-[#EAE3D2] mt-0.5">赴 / 前往（荆轲就车而去）</div>
+        </button>
+        <button type="button" class="map-jump p-3.5 rounded-xl border border-[#D94A38]/30 bg-[#141519]/75 hover:border-[#D94A38] transition-all text-left" data-target="4">
+          <div class="text-[10px] font-mono-meta text-[#F28B7E]">04 · 高考高频</div>
+          <div class="text-sm font-semibold text-[#EAE3D2] mt-0.5">就任 / 担任（辞不就职）</div>
+        </button>
+        <button type="button" class="map-jump p-3.5 rounded-xl border border-[#D4AF37]/20 bg-[#141519]/75 hover:border-[#D4AF37]/70 transition-all text-left" data-target="5">
+          <div class="text-[10px] font-mono-meta text-[#E8C96F]">05 · 结果引申</div>
+          <div class="text-sm font-semibold text-[#EAE3D2] mt-0.5">完成 / 成就（故能就其深）</div>
+        </button>
+        <button type="button" class="map-jump p-3.5 rounded-xl border border-[#D94A38]/40 bg-[#D94A38]/10 hover:border-[#D94A38] transition-all text-left" data-target="6">
+          <div class="text-[10px] font-mono-meta text-[#FFD0C8]">06 · 古今异义（高频）</div>
+          <div class="text-sm font-semibold text-[#FFD0C8] mt-0.5">即使 / 纵使（就复东行）</div>
+        </button>
+        <button type="button" class="map-jump p-3.5 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 hover:border-[#E8C96F] transition-all text-left" data-target="7">
+          <div class="text-[10px] font-mono-meta text-[#E8C96F]">07 · FINALE</div>
+          <div class="text-sm font-semibold text-[#E8C96F] mt-0.5">语境试炼 · 印鉴断义（5题计分）</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 25-Word Portable Lexicon Modal -->
+  <div id="glossaryModal" class="fixed inset-0 z-50 bg-[#07080A]/90 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle">
+    <div class="obsidian-card rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden relative">
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b border-[#D4AF37]/20 px-4 sm:px-7 py-4 shrink-0 gap-2">
+        <div class="min-w-0">
+          <h3 id="glossaryModalTitle" class="text-base sm:text-xl font-bold text-gold-foil tracking-[0.16em] truncate">古义词库 · 随身笺</h3>
+          <p id="glossaryProgressText" class="font-mono-meta text-[11px] text-[#8C887D] mt-0.5">已查阅 0 / 25 · 已收藏 0</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="maskToggleBtn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border border-[#D4AF37]/30 bg-[#141519]/80 hover:border-[#E8C96F] text-xs text-[#EAE3D2] transition-all" title="遮盖释义以自测记忆">
+            <span id="maskDot" class="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/45"></span>
+            <span>自测遮罩</span>
+          </button>
+          <button id="closeGlossaryBtn" type="button" class="w-8 h-8 rounded-full border border-[#D4AF37]/30 flex items-center justify-center text-[#D4AF37] hover:bg-[#D4AF37]/15" aria-label="关闭词库">✕</button>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="px-4 sm:px-7 py-3.5 border-b border-[#D4AF37]/15 flex flex-col gap-3 shrink-0 bg-[#0E0F13]/65">
+        <input id="glossarySearch" type="search" placeholder="搜索词条、拼音、释义或出处（如：汤镬 / 陈情表 / bì）..." autocomplete="off"
+               class="w-full px-3.5 py-2 rounded-xl bg-[#0B0C0E]/90 border border-[#D4AF37]/25 focus:border-[#E8C96F] focus:outline-none text-xs sm:text-sm text-[#EAE3D2] placeholder-[#787368]" />
+        <div id="glossaryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" class="filter-chip px-3 py-1 rounded-full text-xs border border-[#E8C96F] bg-[#D4AF37]/20 text-[#E8C96F] shrink-0 transition-all" data-filter="全部">全部 (25)</button>
+          <button type="button" class="filter-chip px-3 py-1 rounded-full text-xs border border-[#D4AF37]/25 bg-[#141519]/80 text-[#A39B8B] hover:border-[#E8C96F] shrink-0 transition-all" data-filter="古今异义">古今异义</button>
+          <button type="button" class="filter-chip px-3 py-1 rounded-full text-xs border border-[#D4AF37]/25 bg-[#141519]/80 text-[#A39B8B] hover:border-[#E8C96F] shrink-0 transition-all" data-filter="通假 / 借代">通假 / 借代</button>
+          <button type="button" class="filter-chip px-3 py-1 rounded-full text-xs border border-[#D4AF37]/25 bg-[#141519]/80 text-[#A39B8B] hover:border-[#E8C96F] shrink-0 transition-all" data-filter="高频实词">高频实词</button>
+          <button type="button" class="filter-chip px-3 py-1 rounded-full text-xs border border-[#D4AF37]/25 bg-[#141519]/80 text-[#A39B8B] hover:border-[#E8C96F] shrink-0 transition-all" data-filter="虚词 / 副词">虚词 / 副词</button>
+          <button type="button" class="filter-chip px-3 py-1 rounded-full text-xs border border-[#D4AF37]/25 bg-[#141519]/80 text-[#A39B8B] hover:border-[#E8C96F] shrink-0 transition-all" data-filter="★ 收藏">★ 收藏</button>
+        </div>
+      </div>
+
+      <!-- Cards Container -->
+      <div id="glossaryList" class="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 content-start">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Adaptive Floating Gloss Popover -->
+  <div id="glossPopover" role="tooltip" aria-hidden="true">
+    <div id="glossArrow"></div>
+    <div class="flex items-center justify-between gap-2 mb-1.5">
+      <div class="flex items-baseline gap-1.5 min-w-0">
+        <span id="popWord" class="text-base font-bold text-[#E8C96F]"></span>
+        <span id="popPinyin" class="font-mono-meta text-[11px] text-[#CFC7B8]"></span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="popTag" class="font-mono-meta text-[10px] px-1.5 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#E8C96F] border border-[#D4AF37]/35"></span>
+        <button id="popStarBtn" type="button" class="text-sm leading-none px-1 text-[#787368] hover:text-[#E8C96F] transition-colors" title="收藏此词">☆</button>
+      </div>
+    </div>
+    <p id="popMeaning" class="text-xs sm:text-[13px] text-[#EAE3D2] leading-relaxed m-0"></p>
+  </div>
+
+  <script>
+  /**
+  * 0. 25-WORD CLASSICAL GLOSSARY DICTIONARY (100% Matched to Verbatim Quotes)
+  */
+  const GLOSS_DICT = [
+   // Scene 0 (3 words)
+   {
+    word: '受绳',
+    pinyin: 'shòu shéng',
+    tag: '高频实词',
+    meaning: '经墨线量过。古代木工用染墨的绳索弹线取直，此处比喻接受礼法规范的约束。',
+    scene: 0,
+    quote: '荀子《劝学》：「故木受绳则直，金就砺则利」'
+   },
+   {
+    word: '金',
+    pinyin: 'jīn',
+    tag: '古今异义',
+    meaning: '金属制成的刀剑等器物。先秦两汉「金」多指铜、铁等金属，非现代专指黄金。',
+    scene: 0,
+    quote: '荀子《劝学》：「故木受绳则直，金就砺则利」'
+   },
+   {
+    word: '砺',
+    pinyin: 'lì',
+    tag: '高频实词',
+    meaning: '磨刀石。粗磨石称「砺」，细磨石称「砥」，成语有「砥砺前行」。',
+    scene: 0,
+    quote: '荀子《劝学》：「故木受绳则直，金就砺则利」'
+   },
+   // Scene 2 (3 words)
+   {
+    word: '屈致',
+    pinyin: 'qū zhì',
+    tag: '高频实词',
+    meaning: '委屈（贤士）而召他前来。屈，使动用法，使……受委屈；致，招致、招引。',
+    scene: 2,
+    quote: '《三国志·隆中对》：「此人可就见，不可屈致也」'
+   },
+   {
+    word: '三径',
+    pinyin: 'sān jìng',
+    tag: '通假 / 借代',
+    meaning: '庭院中的小路，借指隐士的居所。典出汉代蒋诩辞官归隐后在竹下开三径。',
+    scene: 2,
+    quote: '陶渊明《归去来兮辞》：「三径就荒，松菊犹存」'
+   },
+   {
+    word: '犹',
+    pinyin: 'yóu',
+    tag: '虚词 / 副词',
+    meaning: '还、仍然。与前文「就荒」形成鲜明对照，凸显松菊不凋的傲骨。',
+    scene: 2,
+    quote: '陶渊明《归去来兮辞》：「三径就荒，松菊犹存」'
+   },
+   // Scene 3 (5 words)
+   {
+    word: '于是',
+    pinyin: 'yú shì',
+    tag: '古今异义',
+    meaning: '在这时、从此。古文中常为介词「于」加代词「是」，今义多作承接连词。',
+    scene: 3,
+    quote: '《战国策·荆轲刺秦王》：「于是荆轲就车而去，终已不顾」'
+   },
+   {
+    word: '终已',
+    pinyin: 'zhōng yǐ',
+    tag: '虚词 / 副词',
+    meaning: '始终、到底。复音副词，极言荆轲赴秦一去不复返的决绝气概。',
+    scene: 3,
+    quote: '《战国策·荆轲刺秦王》：「于是荆轲就车而去，终已不顾」'
+   },
+   {
+    word: '顾',
+    pinyin: 'gù',
+    tag: '古今异义',
+    meaning: '回头看。今义多指「照顾、顾虑」，古文如「三顾茅庐」「终已不顾」多表回看或拜访。',
+    scene: 3,
+    quote: '《战国策·荆轲刺秦王》：「于是荆轲就车而去，终已不顾」'
+   },
+   {
+    word: '当诛',
+    pinyin: 'dāng zhū',
+    tag: '高频实词',
+    meaning: '应当处死。当，判处、应当；诛，杀戮、处死。',
+    scene: 3,
+    quote: '《史记·廉颇蔺相如列传》：「臣知欺大王之罪当诛，臣请就汤镬」'
+   },
+   {
+    word: '汤镬',
+    pinyin: 'tāng huò',
+    tag: '通假 / 借代',
+    meaning: '盛满滚水的大锅，借代古代烹杀罪人的酷刑。汤，古义指热水、开水。',
+    scene: 3,
+    quote: '《史记·廉颇蔺相如列传》：「臣知欺大王之罪当诛，臣请就汤镬」'
+   },
+   // Scene 4 (5 words)
+   {
+    word: '具',
+    pinyin: 'jù',
+    tag: '虚词 / 副词',
+    meaning: '详细、完备地。副词，修饰后文「以表闻」，表示毫无隐瞒地陈述实情。',
+    scene: 4,
+    quote: '李密《陈情表》：「臣具以表闻，辞不就职」'
+   },
+   {
+    word: '表闻',
+    pinyin: 'biǎo wén',
+    tag: '高频实词',
+    meaning: '用奏表上报使皇帝听闻。闻，使动用法，使……听闻、上报。',
+    scene: 4,
+    quote: '李密《陈情表》：「臣具以表闻，辞不就职」'
+   },
+   {
+    word: '辞',
+    pinyin: 'cí',
+    tag: '高频实词',
+    meaning: '推辞、辞谢。在古代授官语境中，「辞不就职」「辞不赴命」为高频固定搭配。',
+    scene: 4,
+    quote: '李密《陈情表》：「臣具以表闻，辞不就职」'
+   },
+   {
+    word: '辟',
+    pinyin: 'bì',
+    tag: '古今异义',
+    meaning: '由中央官署或地方长官征召授官。读 bì，切忌误读为「开辟」的 pì。',
+    scene: 4,
+    quote: '《后汉书·张衡传》：「连辟公府不就」'
+   },
+   {
+    word: '公府',
+    pinyin: 'gōng fǔ',
+    tag: '古今异义',
+    meaning: '东汉三公（太尉、司徒、司空）的官署，拥有直接辟召名士为属官的权力。',
+    scene: 4,
+    quote: '《后汉书·张衡传》：「连辟公府不就」'
+   },
+   // Scene 5 (4 words)
+   {
+    word: '不择',
+    pinyin: 'bù shì',
+    tag: '通假 / 借代',
+    meaning: '不舍弃。「择」通「释」（shì），舍弃、抛弃，与上句「泰山不让土壤」对文。',
+    scene: 5,
+    quote: '李斯《谏逐客书》：「河海不择细流，故能就其深」'
+   },
+   {
+    word: '自是',
+    pinyin: 'zì shì',
+    tag: '古今异义',
+    meaning: '从此、从这以后。自，从；是，代词，这。今义多指「自以为是」。',
+    scene: 5,
+    quote: '王安石《伤仲永》：「自是指物作诗立就，其文理皆有可观者」'
+   },
+   {
+    word: '立',
+    pinyin: 'lì',
+    tag: '虚词 / 副词',
+    meaning: '立刻、马上。副词，修饰「就」，形容方仲永幼年作诗敏捷惊人。',
+    scene: 5,
+    quote: '王安石《伤仲永》：「自是指物作诗立就，其文理皆有可观者」'
+   },
+   {
+    word: '文理',
+    pinyin: 'wén lǐ',
+    tag: '古今异义',
+    meaning: '文采和道理。今义多指「文科与理科」或「物体表面的纹路」。',
+    scene: 5,
+    quote: '王安石《伤仲永》：「自是指物作诗立就，其文理皆有可观者」'
+   },
+   // Scene 6 (2 words)
+   {
+    word: '制',
+    pinyin: 'zhì',
+    tag: '高频实词',
+    meaning: '劝阻、制约、控制。此处指法正凭借威望与谋略足以劝止刘备东征。',
+    scene: 6,
+    quote: '《三国志·法正传》：「法孝直若在，则能制主上，令不东行」'
+   },
+   {
+    word: '倾危',
+    pinyin: 'qīng wēi',
+    tag: '高频实词',
+    meaning: '倾覆危亡、惨败覆灭。此处暗指刘备夷陵之战惨败的结局。',
+    scene: 6,
+    quote: '《三国志·法正传》：「就复东行，必不倾危矣」'
+   },
+   // Scene 7 Quiz (3 words)
+   {
+    word: '有道',
+    pinyin: 'yǒu dào',
+    tag: '古今异义',
+    meaning: '有道德、有学问的贤人。形容词性短语活用作名词，非现代「有方法」。',
+    scene: 7,
+    quizIdx: 0,
+    quote: '《论语·学而》：「敏于事而慎于言，就有道而正焉」'
+   },
+   {
+    word: '觳觫',
+    pinyin: 'hú sù',
+    tag: '高频实词',
+    meaning: '恐惧战栗的样子。联绵词，形容待宰之牛因畏死而浑身发抖的情状。',
+    scene: 7,
+    quizIdx: 1,
+    quote: '《孟子·齐桓晋文之事》：「吾不忍其觳觫，若无罪而就死地」'
+   },
+   {
+    word: '孝廉',
+    pinyin: 'xiào lián',
+    tag: '古今异义',
+    meaning: '汉代察举制常科之一，意为「孝顺亲长、廉能正直」，由郡国向朝廷推举。',
+    scene: 7,
+    quizIdx: 2,
+    quote: '《后汉书·张衡传》：「永元中，举孝廉不行，连辟公府不就」'
+   }
+  ];
+  const GLOSS_MAP = Object.create(null);
+  GLOSS_DICT.forEach(item => { GLOSS_MAP[item.word] = item; });
+  /**
+  * 1. REDUCED MOTION HELPER & SYNTHESIZED WEB AUDIO SOUNDSCAPE
+  *    (Initialized strictly after user interaction; zero external audio files)
+  */
+  const prefersReducedMotion = (() => {
+   try {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+   } catch (e) {
+    return false;
+   }
+  })();
+  const AudioEngine = (() => {
+   let ctx = null;
+   let enabled = false;
+   function ensureContext() {
+    try {
+     if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+     }
+     if (ctx && ctx.state === 'suspended') {
+      ctx.resume();
+     }
+    } catch (e) {}
+   }
+   function toggle() {
+    enabled = !enabled;
+    if (enabled) ensureContext();
+    const onIcon = document.getElementById('soundOnIcon');
+    const offIcon = document.getElementById('soundOffIcon');
+    if (onIcon) onIcon.classList.toggle('hidden', !enabled);
+    if (offIcon) offIcon.classList.toggle('hidden', enabled);
+    if (enabled) playChime();
+    return enabled;
+   }
+   function playStep() {
+    if (!enabled || !ctx) return;
+    try {
+     const now = ctx.currentTime;
+     const osc = ctx.createOscillator();
+     const gain = ctx.createGain();
+     osc.type = 'sine';
+     osc.frequency.setValueAtTime(148, now);
+     osc.frequency.exponentialRampToValueAtTime(54, now + 0.28);
+     gain.gain.setValueAtTime(0.16, now);
+     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+     osc.connect(gain);
+     gain.connect(ctx.destination);
+     osc.start(now);
+     osc.stop(now + 0.36);
+    } catch (e) {}
+   }
+   function playChime() {
+    if (!enabled || !ctx) return;
+    try {
+     const now = ctx.currentTime;
+     // Pentatonic ascending triad (D4 - A4 - D5) evoking ascending the high terrace
+     [293.66, 440, 587.33].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const t = now + i * 0.055;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.05 / (i + 1), t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 1.25 - i * 0.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 1.3);
+     });
+    } catch (e) {}
+   }
+   function playSlash() {
+    if (!enabled || !ctx) return;
+    try {
+     const now = ctx.currentTime;
+     const bufferSize = Math.floor(ctx.sampleRate * 0.26);
+     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+     const data = buffer.getChannelData(0);
+     for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.32));
+     }
+     const noise = ctx.createBufferSource();
+     noise.buffer = buffer;
+     const filter = ctx.createBiquadFilter();
+     filter.type = 'bandpass';
+     filter.frequency.setValueAtTime(1350, now);
+     filter.frequency.exponentialRampToValueAtTime(3800, now + 0.2);
+     filter.Q.value = 3.2;
+     const gain = ctx.createGain();
+     gain.gain.setValueAtTime(0.15, now);
+     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+     noise.connect(filter);
+     filter.connect(gain);
+     gain.connect(ctx.destination);
+     noise.start(now);
+    } catch (e) {}
+   }
+   function playSeal() {
+    if (!enabled || !ctx) return;
+    try {
+     const now = ctx.currentTime;
+     const osc = ctx.createOscillator();
+     const gain = ctx.createGain();
+     osc.type = 'triangle';
+     osc.frequency.setValueAtTime(784, now);
+     osc.frequency.exponentialRampToValueAtTime(246, now + 0.11);
+     gain.gain.setValueAtTime(0.12, now);
+     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+     osc.connect(gain);
+     gain.connect(ctx.destination);
+     osc.start(now);
+     osc.stop(now + 0.14);
+    } catch (e) {}
+   }
+   return { toggle, playStep, playChime, playSlash, playSeal };
+  })();
+  /**
+  * 2. FULLSCREEN PROCEDURAL CANVAS ENGINE
+  *    Motif tailored to 「就」(京·高台 + 趋向高处):
+  *    Ascending golden terraces, meridian convergence trajectories,
+  *    directional vectors, imperial pillars, completion halos & seal ripples.
+  */
+  const CanvasEngine = (() => {
+   const canvas = document.getElementById('bgCanvas');
+   const ctx = canvas ? canvas.getContext('2d') : null;
+   let w = 0, h = 0, dpr = 1;
+   let activeScene = 0;
+   let time = 0;
+   let rafId = null;
+   const particles = [];
+   const PARTICLE_COUNT = prefersReducedMotion ? 24 : 74;
+   const sparks = [];
+   const nodes = [];
+   const ripples = [];
+   function resize() {
+    if (!canvas || !ctx) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    initNodes();
+    if (prefersReducedMotion) drawFrame();
+   }
+   function initParticles() {
+    particles.length = 0;
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+     particles.push({
+      x: Math.random() * (w || 1200),
+      y: Math.random() * (h || 800),
+      vx: (Math.random() - 0.5) * 0.28,
+      vy: -0.32 - Math.random() * 0.72,
+      size: 1 + Math.random() * 2.1,
+      alpha: 0.16 + Math.random() * 0.52,
+      phase: Math.random() * Math.PI * 2
+     });
+    }
+   }
+   function initNodes() {
+    nodes.length = 0;
+    const count = Math.min(26, Math.floor((w * h) / 42000) + 12);
+    for (let i = 0; i < count; i++) {
+     const angle = (i / count) * Math.PI * 2;
+     const radius = Math.min(w, h) * (0.18 + Math.random() * 0.28);
+     nodes.push({
+      x: w * 0.5 + Math.cos(angle) * radius,
+      y: h * 0.48 + Math.sin(angle) * radius,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: (Math.random() - 0.5) * 0.22
+     });
+    }
+   }
+   function triggerSparks(cx, cy, color = '#D94A38', count = 26) {
+    if (prefersReducedMotion) return;
+    for (let i = 0; i < count; i++) {
+     const angle = Math.random() * Math.PI * 2;
+     const speed = 1.4 + Math.random() * 5.2;
+     sparks.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      decay: 0.017 + Math.random() * 0.02,
+      size: 1.2 + Math.random() * 2.2,
+      color
+     });
+    }
+   }
+   function triggerRipple(cx, cy) {
+    if (prefersReducedMotion) return;
+    ripples.push({ x: cx, y: cy, r: 10, maxR: Math.max(w, h) * 0.36, alpha: 0.52 });
+   }
+   function setScene(idx) {
+    activeScene = idx;
+    if (idx === 6) {
+     triggerSparks(w * 0.5, h * 0.46, '#D94A38', 28);
+    }
+    if (prefersReducedMotion) drawFrame();
+   }
+   function drawHighTerraceBackdrop() {
+    // Subtle ascending architectural steps evoking 京 (high pavilion mound)
+    ctx.save();
+    const cx = w * 0.5;
+    const baseY = h * 0.88;
+    const tiers = 5;
+    for (let i = 0; i < tiers; i++) {
+     const ratio = 1 - i * 0.16;
+     const tierW = Math.min(w * 0.78, 760) * ratio;
+     const tierY = baseY - i * 38;
+     ctx.strokeStyle = `rgba(212, 175, 55, ${0.06 + i * 0.015})`;
+     ctx.lineWidth = 1;
+     ctx.beginPath();
+     ctx.moveTo(cx - tierW * 0.5, tierY);
+     ctx.lineTo(cx + tierW * 0.5, tierY);
+     ctx.stroke();
+    }
+    ctx.restore();
+   }
+   function drawFrame() {
+    if (!ctx) return;
+    try {
+     if (!prefersReducedMotion) time += 0.012;
+     ctx.fillStyle = '#0B0C0E';
+     ctx.fillRect(0, 0, w, h);
+     // Ambient radial glow shifts per act
+     const grad = ctx.createRadialGradient(w * 0.5, h * 0.44, 24, w * 0.5, h * 0.5, Math.max(w, h) * 0.74);
+     if (activeScene === 4 || activeScene === 6) {
+      grad.addColorStop(0, 'rgba(166, 43, 31, 0.15)');
+      grad.addColorStop(1, 'rgba(11, 12, 14, 0)');
+     } else if (activeScene === 3) {
+      grad.addColorStop(0, 'rgba(90, 125, 124, 0.13)');
+      grad.addColorStop(1, 'rgba(11, 12, 14, 0)');
+     } else {
+      grad.addColorStop(0, 'rgba(212, 175, 55, 0.095)');
+      grad.addColorStop(1, 'rgba(11, 12, 14, 0)');
+     }
+     ctx.fillStyle = grad;
+     ctx.fillRect(0, 0, w, h);
+     // Scene-specific geometric motifs
+     if (activeScene === 0) {
+      drawHighTerraceBackdrop();
+     } else if (activeScene === 1) {
+      // Origin: Concentric meridian rings + ascending axis of 京+尤
+      drawHighTerraceBackdrop();
+      ctx.save();
+      ctx.translate(w * 0.5, h * 0.5);
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.13)';
+      ctx.lineWidth = 1;
+      ctx.rotate(time * 0.14);
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.min(w, h) * 0.33, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([5, 11]);
+      ctx.rotate(-time * 0.24);
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.min(w, h) * 0.43, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+     } else if (activeScene === 2) {
+      // Sense 1 (靠近/接近): Soft magnetic convergence arcs pulling toward center summit
+      ctx.save();
+      const cx = w * 0.5, cy = h * 0.42;
+      for (let i = 0; i < 6; i++) {
+       const angle = (i / 6) * Math.PI * 2 + time * 0.12;
+       const rOuter = Math.max(w, h) * 0.48;
+       const rInner = 64 + Math.sin(time * 1.6 + i) * 14;
+       ctx.strokeStyle = 'rgba(232, 201, 111, 0.09)';
+       ctx.lineWidth = 1.1;
+       ctx.beginPath();
+       ctx.moveTo(cx + Math.cos(angle) * rOuter, cy + Math.sin(angle) * rOuter);
+       ctx.lineTo(cx + Math.cos(angle) * rInner, cy + Math.sin(angle) * rInner);
+       ctx.stroke();
+      }
+      ctx.restore();
+     } else if (activeScene === 3) {
+      // Sense 2 (赴/前往): Forward perspective trajectory lanes
+      ctx.save();
+      const cols = Math.min(14, Math.floor(w / 80));
+      const cx = w * 0.5, horizonY = h * 0.28;
+      for (let i = -Math.floor(cols / 2); i <= Math.floor(cols / 2); i++) {
+       const spreadX = cx + i * (w / cols) * 1.4;
+       ctx.strokeStyle = 'rgba(156, 194, 193, 0.1)';
+       ctx.lineWidth = 1;
+       ctx.beginPath();
+       ctx.moveTo(cx + i * 18, horizonY);
+       ctx.lineTo(spreadX, h);
+       ctx.stroke();
+      }
+      ctx.restore();
+     } else if (activeScene === 4) {
+      // Sense 3 (就任/担任): Ceremonial imperial vertical pillars
+      ctx.save();
+      const cols = Math.min(12, Math.floor(w / 95));
+      const spacing = w / (cols + 1);
+      for (let i = 1; i <= cols; i++) {
+       const x = i * spacing;
+       const sway = Math.sin(time * 1.1 + i * 0.6) * 8;
+       const topY = h * 0.18 + sway + (i % 2 === 0 ? 22 : 0);
+       ctx.strokeStyle = 'rgba(217, 74, 56, 0.11)';
+       ctx.lineWidth = 1.2;
+       ctx.beginPath();
+       ctx.moveTo(x, h);
+       ctx.lineTo(x, topY);
+       ctx.stroke();
+       ctx.fillStyle = 'rgba(232, 201, 111, 0.22)';
+       ctx.beginPath();
+       ctx.arc(x, topY, 2.5, 0, Math.PI * 2);
+       ctx.fill();
+      }
+      ctx.restore();
+     } else if (activeScene === 5) {
+      // Sense 4 (完成/成就): Golden constellation web symbolizing perfected achievement
+      ctx.save();
+      for (let i = 0; i < nodes.length; i++) {
+       const n = nodes[i];
+       if (!prefersReducedMotion) {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+       }
+       ctx.fillStyle = 'rgba(232, 201, 111, 0.36)';
+       ctx.beginPath();
+       ctx.arc(n.x, n.y, 1.8, 0, Math.PI * 2);
+       ctx.fill();
+       for (let j = i + 1; j < nodes.length; j++) {
+        const m = nodes[j];
+        const dist = Math.hypot(n.x - m.x, n.y - m.y);
+        if (dist < 175) {
+         ctx.strokeStyle = `rgba(212, 175, 55, ${(1 - dist / 175) * 0.15})`;
+         ctx.lineWidth = 0.85;
+         ctx.beginPath();
+         ctx.moveTo(n.x, n.y);
+         ctx.lineTo(m.x, m.y);
+         ctx.stroke();
+        }
+       }
+      }
+      ctx.restore();
+     } else if (activeScene === 6) {
+      // Sense 5 (即使/古今异义): Cinnabar diagonal caution beams
+      ctx.save();
+      const pulse = 0.16 + Math.sin(time * 2.6) * 0.06;
+      ctx.strokeStyle = `rgba(217, 74, 56, ${pulse})`;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.14, h * 0.84);
+      ctx.lineTo(w * 0.86, h * 0.16);
+      ctx.stroke();
+      ctx.restore();
+     }
+     // Ascending gold/cinnabar dust particles (rising toward the high pavilion)
+     const isCinnabarScene = activeScene === 4 || activeScene === 6;
+     for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      if (!prefersReducedMotion) {
+       const speedMult = isCinnabarScene ? 1.8 : 1.0;
+       // Gentle pull toward horizontal center summit
+       const pullX = (w * 0.5 - p.x) * 0.00035;
+       p.x += p.vx + pullX + Math.sin(time + p.phase) * 0.22;
+       p.y += p.vy * speedMult;
+       if (p.y < -12) {
+        p.y = h + 12;
+        p.x = Math.random() * w;
+       }
+       if (p.x < -12) p.x = w + 12;
+       if (p.x > w + 12) p.x = -12;
+      }
+      const flicker = prefersReducedMotion ? 0.85 : (0.65 + Math.sin(time * 2.8 + p.phase) * 0.35);
+      ctx.fillStyle = isCinnabarScene
+       ? `rgba(235, 92, 62, ${p.alpha * flicker})`
+       : `rgba(212, 175, 55, ${p.alpha * 0.58 * flicker})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (isCinnabarScene ? 1.2 : 0.92), 0, Math.PI * 2);
+      ctx.fill();
+     }
+     // Sparks
+     for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.055;
+      s.life -= s.decay;
+      if (s.life <= 0) {
+       sparks.splice(i, 1);
+       continue;
+      }
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = s.life;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+     }
+     // Seal Ripples
+     for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 3.6;
+      rp.alpha *= 0.96;
+      if (rp.alpha < 0.01) {
+       ripples.splice(i, 1);
+       continue;
+      }
+      ctx.strokeStyle = `rgba(217, 74, 56, ${rp.alpha})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+     }
+    } catch (e) {}
+   }
+   function loop() {
+    drawFrame();
+    if (!prefersReducedMotion) {
+     rafId = requestAnimationFrame(loop);
+    }
+   }
+   function start() {
+    if (rafId) cancelAnimationFrame(rafId);
+    resize();
+    initParticles();
+    window.addEventListener('resize', resize);
+    loop();
+   }
+   return { start, setScene, triggerSparks, triggerRipple };
+  })();
+  /**
+  * 3. GLOSSARY & INLINE POPOVER ENGINE (25 Words, Favorites, Mask, Locate)
+  */
+  const GlossEngine = (() => {
+   const STAR_KEY = 'jiu46_theater_stars_v1';
+   const VIEW_KEY = 'jiu46_theater_views_v1';
+   let starred = new Set();
+   let viewed = new Set();
+   let currentFilter = '全部';
+   let searchQuery = '';
+   let maskMode = false;
+   let activeWordEl = null;
+   let activePopWord = null;
+   function loadState() {
+    try {
+     const s = JSON.parse(localStorage.getItem(STAR_KEY) || '[]');
+     const v = JSON.parse(localStorage.getItem(VIEW_KEY) || '[]');
+     if (Array.isArray(s)) starred = new Set(s.filter(w => GLOSS_MAP[w]));
+     if (Array.isArray(v)) viewed = new Set(v.filter(w => GLOSS_MAP[w]));
+    } catch (e) {}
+   }
+   function saveState() {
+    try {
+     localStorage.setItem(STAR_KEY, JSON.stringify([...starred]));
+     localStorage.setItem(VIEW_KEY, JSON.stringify([...viewed]));
+    } catch (e) {}
+   }
+   function updateProgressUI() {
+    const badge = document.getElementById('glossaryCountBadge');
+    const prog = document.getElementById('glossaryProgressText');
+    if (badge) badge.textContent = String(GLOSS_DICT.length);
+    if (prog) prog.textContent = `已查阅 ${viewed.size} / ${GLOSS_DICT.length} · 已收藏 ${starred.size}`;
+   }
+   function toggleStar(word) {
+    if (!GLOSS_MAP[word]) return;
+    if (starred.has(word)) starred.delete(word);
+    else starred.add(word);
+    saveState();
+    updateProgressUI();
+    updatePopStar();
+    if (isModalOpen()) renderGlossaryList();
+    AudioEngine.playSeal();
+   }
+   function updatePopStar() {
+    const btn = document.getElementById('popStarBtn');
+    if (!btn || !activePopWord) return;
+    const isStar = starred.has(activePopWord);
+    btn.textContent = isStar ? '★' : '☆';
+    btn.className = isStar
+     ? 'text-sm leading-none px-1 text-[#E8C96F] drop-shadow-[0_0_6px_rgba(232,201,111,0.6)] transition-colors'
+     : 'text-sm leading-none px-1 text-[#787368] hover:text-[#E8C96F] transition-colors';
+   }
+   function hidePopover() {
+    if (activeWordEl) {
+     activeWordEl.classList.remove('active-gloss');
+     activeWordEl = null;
+    }
+    activePopWord = null;
+    const pop = document.getElementById('glossPopover');
+    if (pop) {
+     pop.classList.remove('visible');
+     pop.setAttribute('aria-hidden', 'true');
+    }
+   }
+   function showPopover(el) {
+    const pop = document.getElementById('glossPopover');
+    const arrow = document.getElementById('glossArrow');
+    if (!pop || !el) return;
+    const word = el.dataset.gloss;
+    const entry = GLOSS_MAP[word];
+    if (!entry) return;
+    if (activeWordEl === el && pop.classList.contains('visible')) {
+     hidePopover();
+     return;
+    }
+    if (activeWordEl) activeWordEl.classList.remove('active-gloss');
+    activeWordEl = el;
+    activePopWord = word;
+    activeWordEl.classList.add('active-gloss');
+    if (!viewed.has(word)) {
+     viewed.add(word);
+     saveState();
+     updateProgressUI();
+    }
+    AudioEngine.playSeal();
+    const popWord = document.getElementById('popWord');
+    const popPinyin = document.getElementById('popPinyin');
+    const popTag = document.getElementById('popTag');
+    const popMeaning = document.getElementById('popMeaning');
+    if (popWord) popWord.textContent = entry.word;
+    if (popPinyin) popPinyin.textContent = `[${entry.pinyin}]`;
+    if (popTag) popTag.textContent = entry.tag;
+    if (popMeaning) popMeaning.textContent = entry.meaning;
+    updatePopStar();
+    pop.classList.remove('flipped');
+    pop.classList.add('visible');
+    pop.setAttribute('aria-hidden', 'false');
+    const rect = el.getBoundingClientRect();
+    const pr = pop.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const pad = 12;
+    let left = rect.left + rect.width / 2 - pr.width / 2;
+    left = Math.max(pad, Math.min(left, vw - pr.width - pad));
+    let top = rect.top - pr.height - 10;
+    if (top < 68) {
+     top = rect.bottom + 10;
+     pop.classList.add('flipped');
+    }
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+    if (arrow) {
+     const arrowX = Math.max(14, Math.min(rect.left + rect.width / 2 - left - 5, pr.width - 24));
+     arrow.style.left = `${arrowX}px`;
+    }
+   }
+   function renderGlossaryList() {
+    const listEl = document.getElementById('glossaryList');
+    if (!listEl) return;
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = GLOSS_DICT.filter(it => {
+     if (currentFilter === '★ 收藏' && !starred.has(it.word)) return false;
+     if (currentFilter !== '全部' && currentFilter !== '★ 收藏' && it.tag !== currentFilter) return false;
+     if (q && !`${it.word} ${it.pinyin} ${it.meaning} ${it.quote} ${it.tag}`.toLowerCase().includes(q)) return false;
+     return true;
+    });
+    if (!filtered.length) {
+     listEl.innerHTML = '<div class="col-span-full text-center py-12 text-xs sm:text-sm text-[#8C887D]">未找到匹配的古义词条</div>';
+     return;
+    }
+    listEl.innerHTML = filtered.map(it => {
+     const isStar = starred.has(it.word);
+     const isViewed = viewed.has(it.word);
+     return `
+      <article class="glossary-card rounded-xl p-4 border border-[#D4AF37]/20 bg-[#141519]/82 hover:border-[#D4AF37]/50 transition-all flex flex-col justify-between gap-2.5">
+       <div>
+        <div class="flex items-center justify-between gap-2">
+         <div class="flex items-baseline gap-1.5">
+          <span class="text-base sm:text-lg font-bold text-[#E8C96F]">${it.word}</span>
+          <span class="font-mono-meta text-[11px] text-[#B8AFA0]">[${it.pinyin}]</span>
+          ${isViewed ? '<span class="w-1.5 h-1.5 rounded-full bg-[#5A7D7C]" title="已查阅"></span>' : ''}
+         </div>
+         <div class="flex items-center gap-1.5">
+          <span class="font-mono-meta text-[10px] px-2 py-0.5 rounded-full bg-[#D4AF37]/10 text-[#E8C96F] border border-[#D4AF37]/30">${it.tag}</span>
+          <button type="button" class="glossary-star text-base leading-none px-1 ${isStar ? 'text-[#E8C96F]' : 'text-[#6D685E] hover:text-[#E8C96F]'}" data-star="${it.word}" title="收藏">${isStar ? '★' : '☆'}</button>
+         </div>
+        </div>
+        <p class="glossary-meaning mt-2 text-xs sm:text-[13px] text-[#EAE3D2] leading-relaxed cursor-pointer">${it.meaning}</p>
+       </div>
+       <div class="pt-2.5 border-t border-[#D4AF37]/12 flex items-end justify-between gap-2">
+        <span class="text-[11px] text-[#8C887D] leading-snug">${it.quote}</span>
+        <button type="button" class="locate-btn shrink-0 px-2.5 py-1 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 hover:bg-[#D4AF37]/25 text-[11px] text-[#E8C96F] transition-all" data-locate="${it.word}">定位原文 →</button>
+       </div>
+      </article>
+     `;
+    }).join('');
+   }
+   function isModalOpen() {
+    const m = document.getElementById('glossaryModal');
+    return !!(m && !m.classList.contains('hidden'));
+   }
+   function openModal() {
+    const m = document.getElementById('glossaryModal');
+    if (!m) return;
+    hidePopover();
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+    renderGlossaryList();
+   }
+   function closeModal() {
+    const m = document.getElementById('glossaryModal');
+    if (!m) return;
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+   }
+   function init() {
+    loadState();
+    updateProgressUI();
+    const modal = document.getElementById('glossaryModal');
+    const openBtn = document.getElementById('glossaryBtn');
+    const closeBtn = document.getElementById('closeGlossaryBtn');
+    const searchInput = document.getElementById('glossarySearch');
+    const filterWrap = document.getElementById('glossaryFilters');
+    const maskBtn = document.getElementById('maskToggleBtn');
+    const maskDot = document.getElementById('maskDot');
+    const listEl = document.getElementById('glossaryList');
+    const popStarBtn = document.getElementById('popStarBtn');
+    if (openBtn) openBtn.addEventListener('click', openModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    if (popStarBtn) {
+     popStarBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (activePopWord) toggleStar(activePopWord);
+     });
+    }
+    if (searchInput) {
+     searchInput.addEventListener('input', e => {
+      searchQuery = e.target.value || '';
+      renderGlossaryList();
+     });
+    }
+    if (filterWrap) {
+     filterWrap.addEventListener('click', e => {
+      const chip = e.target.closest('.filter-chip');
+      if (!chip) return;
+      currentFilter = chip.dataset.filter || '全部';
+      filterWrap.querySelectorAll('.filter-chip').forEach(c => {
+       const active = c === chip;
+       c.className = active
+        ? 'filter-chip px-3 py-1 rounded-full text-xs border border-[#E8C96F] bg-[#D4AF37]/20 text-[#E8C96F] shrink-0 transition-all'
+        : 'filter-chip px-3 py-1 rounded-full text-xs border border-[#D4AF37]/25 bg-[#141519]/80 text-[#A39B8B] hover:border-[#E8C96F] shrink-0 transition-all';
+      });
+      renderGlossaryList();
+     });
+    }
+    if (maskBtn && listEl) {
+     maskBtn.addEventListener('click', () => {
+      maskMode = !maskMode;
+      listEl.classList.toggle('mask-mode', maskMode);
+      maskBtn.classList.toggle('border-[#E8C96F]', maskMode);
+      maskBtn.classList.toggle('bg-[#D4AF37]/15', maskMode);
+      maskBtn.classList.toggle('text-[#E8C96F]', maskMode);
+      if (maskDot) {
+       maskDot.className = maskMode
+        ? 'w-1.5 h-1.5 rounded-full bg-[#E8C96F] shadow-[0_0_6px_#E8C96F]'
+        : 'w-1.5 h-1.5 rounded-full bg-[#D4AF37]/45';
+      }
+      listEl.querySelectorAll('.glossary-card.peeked').forEach(c => c.classList.remove('peeked'));
+     });
+    }
+    if (listEl) {
+     listEl.addEventListener('click', e => {
+      const starBtn = e.target.closest('.glossary-star');
+      if (starBtn) {
+       toggleStar(starBtn.dataset.star);
+       return;
+      }
+      const locBtn = e.target.closest('.locate-btn');
+      if (locBtn) {
+       const entry = GLOSS_MAP[locBtn.dataset.locate];
+       if (!entry) return;
+       closeModal();
+       SceneController.goTo(entry.scene);
+       if (entry.scene === 7 && typeof entry.quizIdx === 'number') {
+        QuizController.jumpTo(entry.quizIdx);
+       }
+       setTimeout(() => {
+        const sc = document.querySelector(`.scene[data-scene="${entry.scene}"]`);
+        const target = sc && sc.querySelector(`.gloss-word[data-gloss="${entry.word}"]`);
+        if (target) {
+         target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+         target.classList.remove('pulse-locate');
+         void target.offsetWidth;
+         target.classList.add('pulse-locate');
+         setTimeout(() => target.classList.remove('pulse-locate'), 2400);
+        }
+       }, 360);
+       return;
+      }
+      const card = e.target.closest('.glossary-card');
+      if (card && maskMode) {
+       card.classList.toggle('peeked');
+      }
+     });
+    }
+    // Global delegation for inline gloss words
+    document.addEventListener('click', e => {
+     const g = e.target.closest('.gloss-word');
+     if (g) {
+      e.stopPropagation();
+      showPopover(g);
+      return;
+     }
+     if (!e.target.closest('#glossPopover')) {
+      hidePopover();
+     }
+    });
+    window.addEventListener('resize', hidePopover);
+   }
+   return { init, hidePopover, openModal, closeModal, isModalOpen, toggleModal: () => (isModalOpen() ? closeModal() : openModal()) };
+  })();
+  /**
+  * 4. SCENE 1 RADICAL INTERACTIVE FOCUS (京 / 尤)
+  */
+  const RadicalInspector = (() => {
+   let focused = null;
+   function applyFocus(target) {
+    const jingSvg = document.getElementById('svgJingGroup');
+    const youSvg = document.getElementById('svgYouGroup');
+    const cards = document.querySelectorAll('.radical-card');
+    if (!jingSvg || !youSvg) return;
+    focused = (focused === target) ? null : target;
+    cards.forEach(card => {
+     card.classList.toggle('focused', card.dataset.radical === focused);
+    });
+    jingSvg.classList.remove('svg-dimmed', 'svg-focus');
+    youSvg.classList.remove('svg-dimmed', 'svg-focus');
+    if (focused === 'jing') {
+     jingSvg.classList.add('svg-focus');
+     youSvg.classList.add('svg-dimmed');
+    } else if (focused === 'you') {
+     youSvg.classList.add('svg-focus');
+     jingSvg.classList.add('svg-dimmed');
+    }
+    AudioEngine.playSeal();
+   }
+   function init() {
+    document.querySelectorAll('.radical-card').forEach(card => {
+     card.addEventListener('click', () => applyFocus(card.dataset.radical));
+    });
+   }
+   return { init };
+  })();
+  /**
+  * 5. SCENE CONTROLLER (Navigation, Auto-Play, Pure View, Translation, Gestures)
+  */
+  const SceneController = (() => {
+   const scenes = Array.from(document.querySelectorAll('.scene'));
+   const total = scenes.length;
+   let current = 0;
+   let autoPlay = false;
+   let autoTimer = null;
+   let progressRaf = null;
+   let autoStartTime = 0;
+   const AUTO_DURATION = 7200;
+   const dotsContainer = document.getElementById('sceneDots');
+   const prevBtn = document.getElementById('prevBtn');
+   const nextBtn = document.getElementById('nextBtn');
+   const progressBar = document.getElementById('progressBar');
+   const autoPlayBtn = document.getElementById('autoPlayBtn');
+   const autoPlayDot = document.getElementById('autoPlayDot');
+   const autoPlayLabel = document.getElementById('autoPlayLabel');
+   const mapModal = document.getElementById('mapModal');
+   function anyModalOpen() {
+    const mapOpen = !!(mapModal && !mapModal.classList.contains('hidden'));
+    return mapOpen || GlossEngine.isModalOpen();
+   }
+   if (dotsContainer) {
+    scenes.forEach((_, idx) => {
+     const btn = document.createElement('button');
+     btn.type = 'button';
+     btn.className = 'w-2 h-2 rounded-full transition-all duration-300 bg-[#D4AF37]/25 hover:bg-[#D4AF37]/70';
+     btn.setAttribute('aria-label', `第 ${idx + 1} 幕`);
+     btn.addEventListener('click', () => goTo(idx));
+     dotsContainer.appendChild(btn);
+    });
+   }
+   const dots = dotsContainer ? Array.from(dotsContainer.children) : [];
+   // Scene 0 trap shatter logic
+   let trapTimer = null;
+   function triggerTrapShatter() {
+    const container = document.getElementById('trapContainer');
+    const punchline = document.getElementById('trapPunchline');
+    if (container && !container.classList.contains('trap-shattered')) {
+     container.classList.add('trap-shattered');
+     if (punchline) punchline.classList.remove('opacity-0', 'translate-y-2');
+     AudioEngine.playSlash();
+     CanvasEngine.triggerSparks(window.innerWidth * 0.5, window.innerHeight * 0.62, '#D94A38', 26);
+    }
+   }
+   function resetTrap() {
+    clearTimeout(trapTimer);
+    const container = document.getElementById('trapContainer');
+    const punchline = document.getElementById('trapPunchline');
+    if (container) container.classList.remove('trap-shattered');
+    if (punchline) punchline.classList.add('opacity-0', 'translate-y-2');
+    trapTimer = setTimeout(triggerTrapShatter, prefersReducedMotion ? 150 : 1650);
+   }
+   const trapEl = document.getElementById('trapContainer');
+   if (trapEl) trapEl.addEventListener('click', triggerTrapShatter);
+   function goTo(index) {
+    if (index < 0 || index >= total) return;
+    GlossEngine.hidePopover();
+    scenes[current].classList.remove('active');
+    current = index;
+    scenes[current].classList.add('active');
+    scenes[current].scrollTop = 0;
+    CanvasEngine.setScene(current);
+    dots.forEach((d, i) => {
+     if (i === current) {
+      d.className = 'w-6 h-2 rounded-full transition-all duration-300 bg-[#E8C96F] shadow-[0_0_8px_rgba(232,201,111,0.6)]';
+     } else {
+      d.className = 'w-2 h-2 rounded-full transition-all duration-300 bg-[#D4AF37]/25 hover:bg-[#D4AF37]/70';
+     }
+    });
+    if (prevBtn) prevBtn.disabled = current === 0;
+    if (nextBtn) nextBtn.disabled = current === total - 1;
+    if (current === 0) {
+     resetTrap();
+    } else if (current === 6) {
+     AudioEngine.playSlash();
+    } else {
+     AudioEngine.playStep();
+    }
+    if (current === total - 1 && autoPlay) {
+     setAutoPlay(false);
+    } else if (autoPlay) {
+     startAutoProgress();
+    } else if (progressBar) {
+     progressBar.style.width = `${((current + 1) / total) * 100}%`;
+    }
+   }
+   function startAutoProgress() {
+    clearTimeout(autoTimer);
+    cancelAnimationFrame(progressRaf);
+    autoStartTime = performance.now();
+    function tick(now) {
+     if (!autoPlay) return;
+     const elapsed = now - autoStartTime;
+     const ratio = Math.min(elapsed / AUTO_DURATION, 1);
+     if (progressBar) progressBar.style.width = `${ratio * 100}%`;
+     if (ratio < 1) {
+      progressRaf = requestAnimationFrame(tick);
+     }
+    }
+    progressRaf = requestAnimationFrame(tick);
+    autoTimer = setTimeout(() => {
+     if (autoPlay && current < total - 1) {
+      goTo(current + 1);
+     } else {
+      setAutoPlay(false);
+     }
+    }, AUTO_DURATION);
+   }
+   function setAutoPlay(state) {
+    autoPlay = state;
+    clearTimeout(autoTimer);
+    cancelAnimationFrame(progressRaf);
+    if (autoPlay) {
+     if (current === total - 1) goTo(0);
+     if (autoPlayDot) autoPlayDot.className = 'w-1.5 h-1.5 rounded-full bg-[#D94A38] animate-pulse';
+     if (autoPlayLabel) autoPlayLabel.textContent = '放映中';
+     startAutoProgress();
+    } else {
+     if (autoPlayDot) autoPlayDot.className = 'w-1.5 h-1.5 rounded-full bg-[#D4AF37]/50';
+     if (autoPlayLabel) autoPlayLabel.textContent = '自动放映';
+     if (progressBar) progressBar.style.width = `${((current + 1) / total) * 100}%`;
+    }
+   }
+   // Global Translation Toggle (Shortcut T)
+   function toggleTranslation() {
+    const on = document.body.classList.toggle('show-trans');
+    const btn = document.getElementById('transToggleBtn');
+    const dot = document.getElementById('transToggleDot');
+    if (btn) {
+     btn.className = on
+      ? 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D4AF37]/75 bg-[#D4AF37]/15 hover:border-[#E8C96F] text-[11px] sm:text-xs text-[#E8C96F] transition-all'
+      : 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D4AF37]/25 bg-[#141519]/80 hover:border-[#D4AF37]/80 text-[11px] sm:text-xs text-[#EAE3D2] transition-all';
+    }
+    if (dot) {
+     dot.className = on
+      ? 'w-1.5 h-1.5 rounded-full bg-[#E8C96F] shadow-[0_0_6px_#E8C96F]'
+      : 'w-1.5 h-1.5 rounded-full bg-[#D4AF37]/45';
+    }
+    AudioEngine.playSeal();
+   }
+   if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1));
+   if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1));
+   if (autoPlayBtn) autoPlayBtn.addEventListener('click', () => setAutoPlay(!autoPlay));
+   const transBtn = document.getElementById('transToggleBtn');
+   if (transBtn) transBtn.addEventListener('click', toggleTranslation);
+   // Pure View Mode (H)
+   function togglePureView() {
+    document.body.classList.toggle('pure-view');
+   }
+   const pureBtn = document.getElementById('pureViewBtn');
+   const restoreBtn = document.getElementById('restoreHudBtn');
+   if (pureBtn) pureBtn.addEventListener('click', togglePureView);
+   if (restoreBtn) restoreBtn.addEventListener('click', togglePureView);
+   const soundBtn = document.getElementById('soundBtn');
+   if (soundBtn) soundBtn.addEventListener('click', () => AudioEngine.toggle());
+   // Semantic Map Modal
+   const mapBtn = document.getElementById('mapBtn');
+   const closeMapBtn = document.getElementById('closeMapBtn');
+   if (mapBtn && mapModal) {
+    mapBtn.addEventListener('click', () => {
+     GlossEngine.hidePopover();
+     GlossEngine.closeModal();
+     mapModal.classList.remove('hidden');
+     mapModal.classList.add('flex');
+    });
+   }
+   if (closeMapBtn && mapModal) {
+    closeMapBtn.addEventListener('click', () => {
+     mapModal.classList.add('hidden');
+     mapModal.classList.remove('flex');
+    });
+   }
+   if (mapModal) {
+    mapModal.addEventListener('click', (e) => {
+     if (e.target === mapModal) {
+      mapModal.classList.add('hidden');
+      mapModal.classList.remove('flex');
+     }
+    });
+   }
+   document.querySelectorAll('.map-jump').forEach(btn => {
+    btn.addEventListener('click', () => {
+     const target = parseInt(btn.dataset.target, 10);
+     if (mapModal) {
+      mapModal.classList.add('hidden');
+      mapModal.classList.remove('flex');
+     }
+     goTo(target);
+    });
+   });
+   // Keyboard Shortcuts (Locked when modals or search input are active)
+   window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+     if (e.key === 'Escape') {
+      e.target.blur();
+      GlossEngine.closeModal();
+     }
+     return;
+    }
+    const k = e.key.toLowerCase();
+    if (k === 'escape') {
+     if (mapModal) {
+      mapModal.classList.add('hidden');
+      mapModal.classList.remove('flex');
+     }
+     GlossEngine.closeModal();
+     GlossEngine.hidePopover();
+     return;
+    }
+    if (k === 'g') {
+     if (mapModal) {
+      mapModal.classList.add('hidden');
+      mapModal.classList.remove('flex');
+     }
+     GlossEngine.toggleModal();
+     return;
+    }
+    if (anyModalOpen()) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+     goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+     goTo(current - 1);
+    } else if (e.key === ' ') {
+     e.preventDefault();
+     setAutoPlay(!autoPlay);
+    } else if (k === 'h') {
+     togglePureView();
+    } else if (k === 't') {
+     toggleTranslation();
+    }
+   });
+   // Touch Swipe Support (Locked when modals are open)
+   let touchStartX = 0, touchStartY = 0;
+   window.addEventListener('touchstart', (e) => {
+    if (anyModalOpen() || !e.changedTouches.length) return;
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+   }, { passive: true });
+   window.addEventListener('touchend', (e) => {
+    if (anyModalOpen() || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+     if (dx < 0) goTo(current + 1);
+     else goTo(current - 1);
+    }
+   }, { passive: true });
+   return { goTo, init: () => goTo(0) };
+  })();
+  /**
+  * 6. INTERACTIVE QUIZ CONTROLLER (Scene 7: 印鉴断义 · 5题计分 · 可重玩)
+  */
+  const QuizController = (() => {
+   const questions = [
+    {
+     sentence: '「敏于事而慎于言，<span class="text-gold-foil font-bold">就</span><span class="gloss-word" data-gloss="有道">有道</span>而正焉，可谓好学也已。」',
+     trans: '译：做事勤敏而说话谨慎，靠近有道德有学问的人来匡正自己，就可以称得上好学了。',
+     source: '—— 《论语·学而》',
+     answer: '靠近接近',
+     hint: '提示：「有道」指有道德学问的贤人，君子主动向贤者靠拢以求匡正。',
+     explain: '确义【靠近接近】：本义引申，指主动靠近有道德学问的人。'
+    },
+    {
+     sentence: '「舍之！吾不忍其<span class="gloss-word" data-gloss="觳觫">觳觫</span>，若无罪而<span class="text-gold-foil font-bold">就</span>死地。」',
+     trans: '译：放了它吧！我不忍看它恐惧发抖的样子，像没有罪过却走向死地一样。',
+     source: '—— 《孟子·齐桓晋文之事》',
+     answer: '赴、前往',
+     hint: '提示：「就 + 死地」构成动宾短语，牛被牵去祭钟，正走向受死之地。',
+     explain: '确义【赴、前往】：动态延伸，指走向、前往死地。'
+    },
+    {
+     sentence: '「永元中，举<span class="gloss-word" data-gloss="孝廉">孝廉</span>不行，连辟公府不<span class="text-gold-foil font-bold">就</span>。」',
+     trans: '译：永元年间，被推举为孝廉他没有去，官府接连征召他做官他也没有就任。',
+     source: '—— 范晔《后汉书·张衡传》',
+     answer: '就任官职',
+     hint: '提示：前有「举孝廉」「连辟公府」等授官语境，考虑官场特化义。',
+     explain: '确义【就任官职】：高考史传高频考点，指赴任、接受官职。'
+    },
+    {
+     sentence: '「轲自知事不<span class="text-gold-foil font-bold">就</span>，倚柱而笑。」',
+     trans: '译：荆轲自知刺秦之事不能成功（完成），靠在殿柱上冷笑起来。',
+     source: '—— 司马迁《史记·刺客列传》',
+     answer: '完成成就',
+     hint: '提示：匕首掷秦王不中，荆轲深知刺杀大事已无法功成。',
+     explain: '确义【完成成就】：结果引申，「事不就」即大事未能完成、成就。'
+    },
+    {
+     sentence: '「<span class="text-cinnabar-glow font-bold">就</span>复东行，必不倾危矣。」',
+     trans: '译：即使再次向东出兵，也一定不会陷入倾覆危亡的境地。',
+     source: '—— 陈寿《三国志·法正传》',
+     answer: '即使纵使',
+     hint: '提示：置于分句之首，后有「必」字呼应让步假设，注意实词虚化。',
+     explain: '确义【即使纵使】：让步连词，切忌受现代汉语影响误译为副词「就、便」。'
+    }
+   ];
+   let qIdx = 0;
+   let locked = false;
+   let score = 0;
+   let triedWrongOnCurrent = false;
+   const card = document.getElementById('quizCard');
+   const summary = document.getElementById('quizSummary');
+   const progressEl = document.getElementById('quizProgress');
+   const scoreBadgeEl = document.getElementById('quizScoreBadge');
+   const summaryScoreEl = document.getElementById('summaryScoreText');
+   const summarySealEl = document.getElementById('summarySeal');
+   const sourceEl = document.getElementById('quizSource');
+   const sentenceEl = document.getElementById('quizSentence');
+   const transTextEl = document.getElementById('quizTransText');
+   const quizTransBtn = document.getElementById('quizTransBtn');
+   const feedbackEl = document.getElementById('quizFeedback');
+   const stampEl = document.getElementById('quizStamp');
+   const optionBtns = Array.from(document.querySelectorAll('#quizOptions .seal-btn'));
+   function updateScoreUI() {
+    if (scoreBadgeEl) {
+     scoreBadgeEl.textContent = `得分 ${score} / ${questions.length}`;
+    }
+   }
+   function render() {
+    locked = false;
+    triedWrongOnCurrent = false;
+    GlossEngine.hidePopover();
+    const q = questions[qIdx];
+    if (!q || !card) return;
+    card.classList.remove('hidden', 'quiz-trans-open');
+    if (summary) {
+     summary.classList.add('hidden');
+     summary.classList.remove('flex');
+    }
+    if (progressEl) progressEl.textContent = `0${qIdx + 1} / 0${questions.length}`;
+    updateScoreUI();
+    if (sourceEl) sourceEl.textContent = q.source;
+    if (sentenceEl) sentenceEl.innerHTML = q.sentence;
+    if (transTextEl) transTextEl.textContent = q.trans;
+    if (feedbackEl) {
+     feedbackEl.textContent = '请择一青铜印鉴，判定句中「就」之确义。';
+     feedbackEl.className = 'mt-4 min-h-[2.4rem] text-xs sm:text-sm tracking-wide text-[#A39B8B] transition-all leading-relaxed';
+    }
+    if (stampEl) stampEl.classList.remove('stamped');
+    optionBtns.forEach(btn => {
+     btn.disabled = false;
+     btn.classList.remove('correct', 'wrong');
+    });
+   }
+   function jumpTo(targetIdx) {
+    if (targetIdx >= 0 && targetIdx < questions.length) {
+     qIdx = targetIdx;
+     render();
+    }
+   }
+   function resetQuiz() {
+    qIdx = 0;
+    score = 0;
+    render();
+   }
+   if (quizTransBtn && card) {
+    quizTransBtn.addEventListener('click', () => {
+     card.classList.toggle('quiz-trans-open');
+     AudioEngine.playSeal();
+    });
+   }
+   optionBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+     if (locked) return;
+     const choice = btn.dataset.ans;
+     const q = questions[qIdx];
+     if (choice === q.answer) {
+      locked = true;
+      if (!triedWrongOnCurrent) {
+       score += 1;
+       updateScoreUI();
+      }
+      btn.classList.add('correct');
+      if (stampEl) stampEl.classList.add('stamped');
+      if (feedbackEl) {
+       feedbackEl.textContent = q.explain;
+       feedbackEl.className = 'mt-4 min-h-[2.4rem] text-xs sm:text-sm tracking-wide text-[#E8C96F] transition-all leading-relaxed';
+      }
+      AudioEngine.playSeal();
+      CanvasEngine.triggerRipple(window.innerWidth * 0.5, window.innerHeight * 0.5);
+      setTimeout(() => {
+       if (qIdx < questions.length - 1) {
+        qIdx++;
+        render();
+       } else {
+        card.classList.add('hidden');
+        if (summary) {
+         summary.classList.remove('hidden');
+         summary.classList.add('flex');
+        }
+        if (summaryScoreEl) {
+         summaryScoreEl.textContent = `首次命中：${score} / ${questions.length} 题`;
+        }
+        if (summarySealEl) {
+         summarySealEl.textContent = score === questions.length ? '通' : '成';
+        }
+        AudioEngine.playChime();
+       }
+      }, prefersReducedMotion ? 600 : 1450);
+     } else {
+      triedWrongOnCurrent = true;
+      btn.classList.remove('wrong');
+      void btn.offsetWidth;
+      btn.classList.add('wrong');
+      if (feedbackEl) {
+       feedbackEl.textContent = q.hint;
+       feedbackEl.className = 'mt-4 min-h-[2.4rem] text-xs sm:text-sm tracking-wide text-[#F28B7E] transition-all leading-relaxed';
+      }
+     }
+    });
+   });
+   const replayBtn = document.getElementById('replayQuizBtn');
+   const restartBtn = document.getElementById('restartAllBtn');
+   if (replayBtn) {
+    replayBtn.addEventListener('click', resetQuiz);
+   }
+   if (restartBtn) {
+    restartBtn.addEventListener('click', () => {
+     resetQuiz();
+     SceneController.goTo(0);
+    });
+   }
+   return { init: render, jumpTo };
+  })();
+  /**
+  * 7. FAULT-TOLERANT BOOTSTRAP
+  */
+  window.onload = function () {
+   try { CanvasEngine.start(); } catch (e) { console.error(e); }
+   try { GlossEngine.init(); } catch (e) { console.error(e); }
+   try { RadicalInspector.init(); } catch (e) { console.error(e); }
+   try { SceneController.init(); } catch (e) { console.error(e); }
+   try { QuizController.init(); } catch (e) { console.error(e); }
+  };
+ </script>
+</body>
+</html>
