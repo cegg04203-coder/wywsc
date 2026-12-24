@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 60,
+ "done": 65,
  "words": [
   {
    "no": 1,
@@ -434,35 +434,35 @@
    "word": "劝",
    "pinyin": "quan",
    "file": "words/62-quan.html",
-   "done": false
+   "done": true
   },
   {
    "no": 63,
    "word": "却",
    "pinyin": "que",
    "file": "words/63-que.html",
-   "done": false
+   "done": true
   },
   {
    "no": 64,
    "word": "如",
    "pinyin": "ru",
    "file": "words/64-ru.html",
-   "done": false
+   "done": true
   },
   {
    "no": 65,
    "word": "若",
    "pinyin": "ruo",
    "file": "words/65-ruo.html",
-   "done": false
+   "done": true
   },
   {
    "no": 66,
    "word": "善",
    "pinyin": "shan",
    "file": "words/66-shan.html",
-   "done": false
+   "done": true
   },
   {
    "no": 67,
