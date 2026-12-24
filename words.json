@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 100,
+ "done": 105,
  "words": [
   {
    "no": 1,
@@ -714,35 +714,35 @@
    "word": "宜",
    "pinyin": "yi",
    "file": "words/102-yi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 103,
    "word": "遗",
    "pinyin": "yi",
    "file": "words/103-yi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 104,
    "word": "贻",
    "pinyin": "yi",
    "file": "words/104-yi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 105,
    "word": "易",
    "pinyin": "yi",
    "file": "words/105-yi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 106,
    "word": "阴",
    "pinyin": "yin",
    "file": "words/106-yin.html",
-   "done": false
+   "done": true
   },
   {
    "no": 107,
