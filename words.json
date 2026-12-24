@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 55,
+ "done": 60,
  "words": [
   {
    "no": 1,
@@ -399,35 +399,35 @@
    "word": "奇",
    "pinyin": "qi",
    "file": "words/57-qi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 58,
    "word": "迁",
    "pinyin": "qian",
    "file": "words/58-qian.html",
-   "done": false
+   "done": true
   },
   {
    "no": 59,
    "word": "请",
    "pinyin": "qing",
    "file": "words/59-qing.html",
-   "done": false
+   "done": true
   },
   {
    "no": 60,
    "word": "穷",
    "pinyin": "qiong",
    "file": "words/60-qiong.html",
-   "done": false
+   "done": true
   },
   {
    "no": 61,
    "word": "去",
    "pinyin": "qu",
    "file": "words/61-qu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 62,
