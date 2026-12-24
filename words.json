@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 35,
+ "done": 40,
  "words": [
   {
    "no": 1,
@@ -259,35 +259,35 @@
    "word": "或",
    "pinyin": "huo",
    "file": "words/37-huo.html",
-   "done": false
+   "done": true
   },
   {
    "no": 38,
    "word": "疾",
    "pinyin": "ji",
    "file": "words/38-ji.html",
-   "done": false
+   "done": true
   },
   {
    "no": 39,
    "word": "及",
    "pinyin": "ji",
    "file": "words/39-ji.html",
-   "done": false
+   "done": true
   },
   {
    "no": 40,
    "word": "即",
    "pinyin": "ji",
    "file": "words/40-ji.html",
-   "done": false
+   "done": true
   },
   {
    "no": 41,
    "word": "既",
    "pinyin": "ji",
    "file": "words/41-ji.html",
-   "done": false
+   "done": true
   },
   {
    "no": 42,
