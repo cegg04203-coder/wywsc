@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 80,
+ "done": 85,
  "words": [
   {
    "no": 1,
@@ -574,35 +574,35 @@
    "word": "汤",
    "pinyin": "tang",
    "file": "words/82-tang.html",
-   "done": false
+   "done": true
   },
   {
    "no": 83,
    "word": "涕",
    "pinyin": "ti",
    "file": "words/83-ti.html",
-   "done": false
+   "done": true
   },
   {
    "no": 84,
    "word": "徒",
    "pinyin": "tu",
    "file": "words/84-tu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 85,
    "word": "亡",
    "pinyin": "wang",
    "file": "words/85-wang.html",
-   "done": false
+   "done": true
   },
   {
    "no": 86,
    "word": "王",
    "pinyin": "wang",
    "file": "words/86-wang.html",
-   "done": false
+   "done": true
   },
   {
    "no": 87,
