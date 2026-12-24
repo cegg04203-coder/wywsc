@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 10,
+ "done": 15,
  "words": [
   {
    "no": 1,
@@ -84,35 +84,35 @@
    "word": "乘",
    "pinyin": "cheng",
    "file": "words/12-cheng.html",
-   "done": false
+   "done": true
   },
   {
    "no": 13,
    "word": "诚",
    "pinyin": "cheng",
    "file": "words/13-cheng.html",
-   "done": false
+   "done": true
   },
   {
    "no": 14,
    "word": "除",
    "pinyin": "chu",
    "file": "words/14-chu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 15,
    "word": "辞",
    "pinyin": "ci",
    "file": "words/15-ci.html",
-   "done": false
+   "done": true
   },
   {
    "no": 16,
    "word": "次",
    "pinyin": "ci",
    "file": "words/16-ci.html",
-   "done": false
+   "done": true
   },
   {
    "no": 17,
