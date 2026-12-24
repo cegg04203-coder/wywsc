@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 105,
+ "done": 110,
  "words": [
   {
    "no": 1,
@@ -749,35 +749,35 @@
    "word": "右",
    "pinyin": "you",
    "file": "words/107-you.html",
-   "done": false
+   "done": true
   },
   {
    "no": 108,
    "word": "再",
    "pinyin": "zai",
    "file": "words/108-zai.html",
-   "done": false
+   "done": true
   },
   {
    "no": 109,
    "word": "造",
    "pinyin": "zao",
    "file": "words/109-zao.html",
-   "done": false
+   "done": true
   },
   {
    "no": 110,
    "word": "知",
    "pinyin": "zhi",
    "file": "words/110-zhi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 111,
    "word": "致",
    "pinyin": "zhi",
    "file": "words/111-zhi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 112,
