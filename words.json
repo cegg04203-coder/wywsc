@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 70,
+ "done": 75,
  "words": [
   {
    "no": 1,
@@ -504,35 +504,35 @@
    "word": "是",
    "pinyin": "shi",
    "file": "words/72-shi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 73,
    "word": "适",
    "pinyin": "shi",
    "file": "words/73-shi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 74,
    "word": "书",
    "pinyin": "shu",
    "file": "words/74-shu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 75,
    "word": "孰",
    "pinyin": "shu",
    "file": "words/75-shu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 76,
    "word": "属",
    "pinyin": "shu",
    "file": "words/76-shu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 77,
