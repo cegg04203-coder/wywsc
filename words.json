@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 25,
+ "done": 30,
  "words": [
   {
    "no": 1,
@@ -189,35 +189,35 @@
    "word": "故",
    "pinyin": "gu",
    "file": "words/27-gu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 28,
    "word": "固",
    "pinyin": "gu",
    "file": "words/28-gu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 29,
    "word": "顾",
    "pinyin": "gu",
    "file": "words/29-gu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 30,
    "word": "归",
    "pinyin": "gui",
    "file": "words/30-gui.html",
-   "done": false
+   "done": true
   },
   {
    "no": 31,
    "word": "国",
    "pinyin": "guo",
    "file": "words/31-guo.html",
-   "done": false
+   "done": true
   },
   {
    "no": 32,
