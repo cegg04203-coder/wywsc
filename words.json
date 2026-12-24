@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 115,
+ "done": 119,
  "words": [
   {
    "no": 1,
@@ -819,28 +819,28 @@
    "word": "卒",
    "pinyin": "zu",
    "file": "words/117-zu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 118,
    "word": "走",
    "pinyin": "zou",
    "file": "words/118-zou.html",
-   "done": false
+   "done": true
   },
   {
    "no": 119,
    "word": "左",
    "pinyin": "zuo",
    "file": "words/119-zuo.html",
-   "done": false
+   "done": true
   },
   {
    "no": 120,
    "word": "坐",
    "pinyin": "zuo",
    "file": "words/120-zuo.html",
-   "done": false
+   "done": true
   }
  ]
 }
