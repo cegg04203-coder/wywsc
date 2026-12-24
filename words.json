@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 50,
+ "done": 55,
  "words": [
   {
    "no": 1,
@@ -364,35 +364,35 @@
    "word": "怜",
    "pinyin": "lian",
    "file": "words/52-lian.html",
-   "done": false
+   "done": true
   },
   {
    "no": 53,
    "word": "弥",
    "pinyin": "mi",
    "file": "words/53-mi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 54,
    "word": "莫",
    "pinyin": "mo",
    "file": "words/54-mo.html",
-   "done": false
+   "done": true
   },
   {
    "no": 55,
    "word": "内",
    "pinyin": "nei",
    "file": "words/55-nei.html",
-   "done": false
+   "done": true
   },
   {
    "no": 56,
    "word": "期",
    "pinyin": "qi",
    "file": "words/56-qi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 57,

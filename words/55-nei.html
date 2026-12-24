@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+ <title>文言实词视觉剧场 · 内</title>
+ <!-- Tailwind CSS -->
+ <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+ <!-- Noto Serif SC & JetBrains Mono for museum-grade Chinese typography -->
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700;900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+ <style>
+  :root {
+   --obsidian: #0B0C0E;
+   --obsidian-light: #141519;
+   --obsidian-panel: #171920;
+   --gold-bright: #E8C96F;
+   --gold-mid: #D4AF37;
+   --gold-bronze: #8C6D32;
+   --cinnabar: #D94A38;
+   --cinnabar-deep: #A62B1F;
+   --cinnabar-soft: #F28B7E;
+   --verdigris: #5A7D7C;
+   --verdigris-bright: #9CC2C1;
+   --parchment: #EAE3D2;
+   --parchment-muted: #A39B8B;
+   --stone-muted: #787368;
+  }
+
+  * {
+   box-sizing: border-box;
+   -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+   margin: 0;
+   padding: 0;
+   width: 100%;
+   height: 100%;
+   overflow: hidden;
+   background-color: var(--obsidian);
+   color: var(--parchment);
+   font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+   user-select: none;
+   -webkit-font-smoothing: antialiased;
+  }
+
+  .font-mono-meta {
+   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Fullscreen Procedural Canvas */
+  #bgCanvas {
+   position: fixed;
+   inset: 0;
+   width: 100%;
+   height: 100%;
+   z-index: 0;
+   pointer-events: none;
+  }
+
+  /* Subtle Obsidian Stone / Film Grain Overlay */
+  .grain-overlay {
+   position: fixed;
+   inset: 0;
+   z-index: 1;
+   pointer-events: none;
+   opacity: 0.045;
+   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  }
+
+  /* Deep Radial Vignette */
+  .vignette {
+   position: fixed;
+   inset: 0;
+   z-index: 2;
+   pointer-events: none;
+   background: radial-gradient(circle at 50% 48%, transparent 32%, rgba(6, 7, 9, 0.84) 100%);
+  }
+
+  /* Metallic Gold Foil Text */
+  .text-gold-foil {
+   background: linear-gradient(135deg, #F5E1A4 0%, #D4AF37 45%, #9B7832 80%, #E5C158 100%);
+   -webkit-background-clip: text;
+   -webkit-text-fill-color: transparent;
+   filter: drop-shadow(0 4px 18px rgba(212, 175, 55, 0.24));
+  }
+
+  .text-cinnabar-glow {
+   color: var(--cinnabar);
+   text-shadow: 0 0 18px rgba(217, 74, 56, 0.45);
+  }
+
+  /* Glass Obsidian Card */
+  .obsidian-card {
+   background: linear-gradient(160deg, rgba(24, 26, 32, 0.74) 0%, rgba(12, 13, 17, 0.88) 100%);
+   border: 1px solid rgba(212, 175, 55, 0.22);
+   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(255, 232, 168, 0.08);
+   backdrop-filter: blur(12px);
+   -webkit-backdrop-filter: blur(12px);
+  }
+
+  .obsidian-card-cinnabar {
+   background: linear-gradient(160deg, rgba(34, 21, 22, 0.76) 0%, rgba(13, 12, 15, 0.90) 100%);
+   border: 1px solid rgba(217, 74, 56, 0.34);
+   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(242, 139, 126, 0.10);
+   backdrop-filter: blur(12px);
+   -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Scene Transitions */
+  .scene {
+   position: absolute;
+   inset: 0;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: flex-start;
+   padding: 5.5rem 1.25rem 5.5rem;
+   opacity: 0;
+   visibility: hidden;
+   transform: translateY(18px) scale(0.985);
+   transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+         transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+         visibility 0.85s;
+   z-index: 10;
+   overflow-y: auto;
+   overflow-x: hidden;
+   -webkit-overflow-scrolling: touch;
+  }
+
+  .scene > div {
+   margin: auto 0;
+   max-width: 100%;
+  }
+
+  .scene.active {
+   opacity: 1;
+   visibility: visible;
+   transform: translateY(0) scale(1);
+  }
+
+  /* Mobile 375px Safe Area & Non-Overflow Rules */
+  @media (max-width: 640px) {
+   #topHud {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    padding-top: 0.65rem;
+    padding-bottom: 0.85rem;
+    background: linear-gradient(180deg, rgba(11, 12, 14, 0.97) 0%, rgba(11, 12, 14, 0.82) 72%, rgba(11, 12, 14, 0) 100%);
+   }
+   .scene {
+    padding: 6.2rem 0.85rem 5.4rem;
+   }
+  }
+
+  /* Staggered Child Reveals */
+  .scene .reveal {
+   opacity: 0;
+   transform: translateY(14px);
+   transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+         transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .scene.active .reveal { opacity: 1; transform: translateY(0); }
+  .scene.active .reveal-d1 { transition-delay: 0.14s; }
+  .scene.active .reveal-d2 { transition-delay: 0.30s; }
+  .scene.active .reveal-d3 { transition-delay: 0.46s; }
+  .scene.active .reveal-d4 { transition-delay: 0.62s; }
+
+  /* Cinnabar Slash Animation (Scene 0) */
+  .trap-wrapper {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+  }
+  .slash-line {
+   position: absolute;
+   left: -8%;
+   top: 52%;
+   width: 116%;
+   height: 3px;
+   background: linear-gradient(90deg, transparent, #FF5E4D 20%, #D94A38 50%, #FF5E4D 80%, transparent);
+   box-shadow: 0 0 14px rgba(217, 74, 56, 0.9), 0 0 30px rgba(217, 74, 56, 0.5);
+   transform: rotate(-6deg) scaleX(0);
+   transform-origin: left center;
+   transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .trap-shattered .slash-line {
+   transform: rotate(-6deg) scaleX(1);
+  }
+  .trap-shattered .trap-text {
+   opacity: 0.36;
+   filter: blur(0.6px);
+   transition: all 0.5s ease 0.15s;
+  }
+
+  /* SVG Stroke Reveal (Scene 1) */
+  .svg-stroke-anim {
+   stroke-dasharray: 480;
+   stroke-dashoffset: 480;
+   transition: stroke-dashoffset 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .scene.active .svg-stroke-anim,
+  .svg-stroke-anim.drawn {
+   stroke-dashoffset: 0;
+  }
+  .scene.active .svg-stroke-delay {
+   transition-delay: 0.42s;
+  }
+
+  /* Etymology Stage Tabs */
+  .script-tab {
+   border: 1px solid rgba(212, 175, 55, 0.22);
+   background: rgba(20, 21, 25, 0.72);
+   color: var(--parchment-muted);
+   transition: all 0.22s ease;
+  }
+  .script-tab:hover {
+   border-color: rgba(232, 201, 111, 0.65);
+   color: var(--parchment);
+  }
+  .script-tab.active {
+   border-color: var(--gold-bright);
+   background: rgba(212, 175, 55, 0.18);
+   color: var(--gold-bright);
+   box-shadow: 0 0 14px rgba(212, 175, 55, 0.16);
+  }
+
+  /* Inline Gloss Word */
+  .gloss-word {
+   display: inline;
+   cursor: pointer;
+   border-bottom: 1.5px dashed rgba(232, 201, 111, 0.74);
+   padding-bottom: 1px;
+   color: inherit;
+   transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .gloss-word:hover,
+  .gloss-word.active-gloss {
+   color: var(--gold-bright);
+   border-bottom: 1.5px solid var(--gold-bright);
+   background-color: rgba(212, 175, 55, 0.16);
+   border-radius: 3px;
+  }
+  .gloss-word.pulse-locate {
+   animation: locatePulse 1.15s ease 2;
+   background-color: rgba(212, 175, 55, 0.28);
+   border-bottom: 2px solid var(--gold-bright);
+   border-radius: 4px;
+  }
+  @keyframes locatePulse {
+   0%, 100% { box-shadow: 0 0 0 0 rgba(232, 201, 111, 0.85); }
+   50% { box-shadow: 0 0 16px 4px rgba(232, 201, 111, 0.45); }
+  }
+
+  /* Translation Accordion */
+  .trans-box {
+   display: grid;
+   grid-template-rows: 0fr;
+   opacity: 0;
+   margin-top: 0;
+   transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+         opacity 0.28s ease,
+         margin-top 0.28s ease;
+  }
+  .trans-box > div {
+   overflow: hidden;
+  }
+  body.show-trans .trans-box,
+  .quiz-trans-open .trans-box {
+   grid-template-rows: 1fr;
+   opacity: 1;
+   margin-top: 0.75rem;
+  }
+
+  /* Quiz Sentence Flow */
+  #quizSentence {
+   display: block;
+   text-align: left;
+   word-break: normal;
+   overflow-wrap: break-word;
+  }
+  #quizSentence .text-gold-foil,
+  #quizSentence .text-cinnabar-glow {
+   display: inline;
+  }
+
+  /* Adaptive Floating Gloss Popover */
+  #glossPopover {
+   position: fixed;
+   z-index: 65;
+   width: min(310px, calc(100vw - 24px));
+   background: linear-gradient(160deg, rgba(26, 28, 35, 0.98) 0%, rgba(11, 12, 15, 0.99) 100%);
+   border: 1px solid rgba(232, 201, 111, 0.56);
+   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.88), 0 0 22px rgba(212, 175, 55, 0.22);
+   border-radius: 12px;
+   padding: 13px 15px;
+   opacity: 0;
+   visibility: hidden;
+   pointer-events: none;
+   transform: translateY(6px) scale(0.96);
+   transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  }
+  #glossPopover.visible {
+   opacity: 1;
+   visibility: visible;
+   pointer-events: auto;
+   transform: translateY(0) scale(1);
+  }
+  #glossArrow {
+   position: absolute;
+   width: 10px;
+   height: 10px;
+   background: #14161c;
+   border-right: 1px solid rgba(232, 201, 111, 0.56);
+   border-bottom: 1px solid rgba(232, 201, 111, 0.56);
+   transform: rotate(45deg);
+   bottom: -6px;
+  }
+  #glossPopover.flipped #glossArrow {
+   top: -6px;
+   bottom: auto;
+   border-right: none;
+   border-bottom: none;
+   border-left: 1px solid rgba(232, 201, 111, 0.56);
+   border-top: 1px solid rgba(232, 201, 111, 0.56);
+  }
+
+  /* Glossary Modal Self-Test Mask Mode */
+  #glossaryList.mask-mode .glossary-card:not(.peeked) .glossary-meaning {
+   filter: blur(6px);
+   opacity: 0.42;
+  }
+  .glossary-meaning {
+   transition: filter 0.25s ease, opacity 0.25s ease;
+  }
+
+  /* Cinnabar Seal Stamp */
+  .seal-stamp {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   border: 2px solid var(--cinnabar);
+   color: var(--cinnabar);
+   border-radius: 4px;
+   box-shadow: inset 0 0 8px rgba(217, 74, 56, 0.28), 0 0 18px rgba(217, 74, 56, 0.35);
+   transform: scale(2.2) rotate(-14deg);
+   opacity: 0;
+   transition: all 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .seal-stamp.stamped {
+   transform: scale(1) rotate(-6deg);
+   opacity: 1;
+  }
+
+  /* Bronze Seal Button (Quiz) */
+  .seal-btn {
+   background: linear-gradient(180deg, rgba(32, 30, 26, 0.92) 0%, rgba(18, 17, 15, 0.96) 100%);
+   border: 1px solid rgba(212, 175, 55, 0.32);
+   color: #E2D5B8;
+   transition: all 0.25s ease;
+  }
+  .seal-btn:hover:not(:disabled) {
+   border-color: var(--gold-bright);
+   color: #FFF4D2;
+   transform: translateY(-2px);
+   box-shadow: 0 8px 20px rgba(212, 175, 55, 0.18);
+  }
+  .seal-btn:active:not(:disabled) {
+   transform: translateY(0) scale(0.97);
+  }
+  .seal-btn.correct {
+   border-color: var(--cinnabar);
+   background: rgba(166, 43, 31, 0.26);
+   color: #FFD5CE;
+   box-shadow: 0 0 22px rgba(217, 74, 56, 0.35);
+  }
+  .seal-btn.wrong {
+   animation: gentleShake 0.4s ease;
+   border-color: rgba(140, 109, 50, 0.28);
+   opacity: 0.45;
+  }
+
+  @keyframes gentleShake {
+   0%, 100% { transform: translateX(0); }
+   25% { transform: translateX(-6px); }
+   50% { transform: translateX(6px); }
+   75% { transform: translateX(-4px); }
+  }
+
+  /* Derivation Pill Strip */
+  .derivation-strip {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: center;
+   gap: 0.45rem;
+  }
+
+  /* HUD Pure View Transition */
+  .hud-element {
+   transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s;
+  }
+  body.pure-view .hud-element {
+   opacity: 0;
+   visibility: hidden;
+   pointer-events: none;
+  }
+  body.pure-view #topHud { transform: translateY(-14px); }
+  body.pure-view #bottomHud { transform: translateY(14px); }
+
+  #restoreHudBtn {
+   opacity: 0;
+   visibility: hidden;
+   transition: opacity 0.4s ease, visibility 0.4s;
+  }
+  body.pure-view #restoreHudBtn {
+   opacity: 0.5;
+   visibility: visible;
+  }
+  body.pure-view #restoreHudBtn:hover {
+   opacity: 1;
+  }
+
+  /* Tip Bar Accent */
+  .tip-panel {
+   background: linear-gradient(90deg, rgba(212, 175, 55, 0.08) 0%, rgba(20, 21, 25, 0.72) 100%);
+   border-left: 2.5px solid var(--gold-mid);
+  }
+  .tip-panel-cinnabar {
+   background: linear-gradient(90deg, rgba(217, 74, 56, 0.12) 0%, rgba(20, 21, 25, 0.76) 100%);
+   border-left: 2.5px solid var(--cinnabar);
+  }
+
+  /* Custom Scrollbar */
+  .scene::-webkit-scrollbar,
+  #glossaryList::-webkit-scrollbar,
+  #mapScrollArea::-webkit-scrollbar { width: 3px; }
+  .scene::-webkit-scrollbar-thumb,
+  #glossaryList::-webkit-scrollbar-thumb,
+  #mapScrollArea::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.28); border-radius: 3px; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+
+  /* Constellation SVG Interactive Nodes */
+  .constellation-node {
+   cursor: pointer;
+   transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .constellation-node:hover circle {
+   filter: drop-shadow(0 0 8px rgba(232, 201, 111, 0.75));
+  }
+
+  .hidden { display: none; }
+ #mapModal.hidden, #glossaryModal.hidden, #quizSummary.hidden, #quizNextRow.hidden { display: none !important; }
+ /* Reduced Motion Accessibility */
+  @media (prefers-reduced-motion: reduce) {
+   *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.12s !important;
+    scroll-behavior: auto !important;
+   }
+   .scene {
+    transform: none !important;
+   }
+   .scene .reveal {
+    transform: none !important;
+    transition-delay: 0s !important;
+   }
+   .svg-stroke-anim {
+    stroke-dashoffset: 0 !important;
+   }
+  }
+ </style>
+</head>
+<body class="show-trans">
+
+ <!-- Procedural Atmospheric Canvas -->
+ <canvas id="bgCanvas" aria-hidden="true"></canvas>
+ <div class="grain-overlay" aria-hidden="true"></div>
+ <div class="vignette" aria-hidden="true"></div>
+
+ <!-- Top Minimalist HUD -->
+ <header id="topHud" class="hud-element fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-8 py-3.5 sm:py-4 gap-2">
+  <!-- Left Emblem -->
+  <div id="brandEmblem" class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+   <div class="w-8 h-8 rounded border border-[#D4AF37]/45 bg-[#141519]/85 flex items-center justify-center text-sm font-bold text-[#E8C96F] shadow-inner">
+    内
+   </div>
+   <div class="hidden sm:flex flex-col">
+    <span class="text-xs tracking-[0.25em] text-[#D4AF37]/90 font-semibold">文言实词视觉剧场</span>
+    <span class="font-mono-meta text-[10px] tracking-widest text-[#8C887D]">ARCHIVE · 55 // NEI</span>
+   </div>
+  </div>
+
+  <!-- Right Controls -->
+  <div class="flex items-center justify-end flex-wrap gap-1.5 sm:gap-2 ml-auto">
+   <!-- Auto-Play Toggle -->
+   <button id="autoPlayBtn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D4AF37]/30 bg-[#141519]/78 hover:border-[#D4AF37]/80 text-[11px] sm:text-xs text-[#EAE3D2] transition-all" title="自动放映 / 暂停 (Space)">
+    <span id="autoPlayDot" class="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/50"></span>
+    <span id="autoPlayLabel">自动放映</span>
+   </button>
+
+   <!-- Global Modern Translation Toggle (T) -->
+   <button id="transToggleBtn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D4AF37]/75 bg-[#D4AF37]/15 hover:border-[#E8C96F] text-[11px] sm:text-xs text-[#E8C96F] transition-all" title="显隐白话译文 (快捷键 T)">
+    <span id="transToggleDot" class="w-1.5 h-1.5 rounded-full bg-[#E8C96F] shadow-[0_0_6px_#E8C96F]"></span>
+    <span>白话译文</span>
+   </button>
+
+   <!-- 25-Word Lexicon Button (G) -->
+   <button id="glossaryBtn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D4AF37]/25 bg-[#141519]/78 hover:border-[#D4AF37]/80 text-[11px] sm:text-xs text-[#EAE3D2] transition-all" title="古义词库 · 随身笺 (快捷键 G)">
+    <span>词库</span>
+    <span id="glossaryCountBadge" class="font-mono-meta text-[10px] px-1.5 py-0.5 rounded-full bg-[#D4AF37]/20 text-[#E8C96F] border border-[#D4AF37]/35 leading-none">25</span>
+   </button>
+
+   <!-- Semantic Map Button -->
+   <button id="mapBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D4AF37]/25 bg-[#141519]/78 hover:border-[#D4AF37]/80 text-[11px] sm:text-xs text-[#EAE3D2] transition-all" title="语义星链总览">
+    星链
+   </button>
+
+   <!-- Sound Toggle -->
+   <button id="soundBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-[#D4AF37]/25 bg-[#141519]/78 hover:border-[#D4AF37]/80 flex items-center justify-center text-[#D4AF37] transition-all" title="音效开关" aria-label="音效开关">
+    <svg id="soundOnIcon" class="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+     <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    </svg>
+    <svg id="soundOffIcon" class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+     <path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+    </svg>
+   </button>
+
+   <!-- Pure View Toggle (H) -->
+   <button id="pureViewBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-[#D4AF37]/25 bg-[#141519]/78 hover:border-[#D4AF37]/80 flex items-center justify-center text-[#D4AF37] transition-all" title="隐藏界面 / 纯享模式 (快捷键 H)" aria-label="隐藏界面">
+    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+    </svg>
+   </button>
+  </div>
+ </header>
+
+ <!-- Restore HUD Button (Visible only in Pure View) -->
+ <button id="restoreHudBtn" type="button" class="fixed top-4 right-4 z-40 px-3 py-1.5 rounded-full border border-[#D4AF37]/40 bg-[#0B0C0E]/85 text-[11px] tracking-widest text-[#D4AF37]" title="退出纯享模式 (H)">
+  显示界面 · H
+ </button>
+
+ <!-- MAIN STAGE: 8 CHOREOGRAPHED SCENES -->
+ <main id="stage" class="relative w-full h-full">
+
+  <!-- SCENE 0: PROLOGUE · 破局 · 望文生义陷阱 -->
+  <section class="scene active" data-scene="0" aria-label="序幕：望文生义陷阱">
+   <div class="max-w-3xl w-full text-center flex flex-col items-center">
+    <div class="reveal font-mono-meta text-[11px] tracking-[0.32em] text-[#D4AF37]/80 uppercase mb-4">
+     PROLOGUE · 破局 · 望文生义陷阱
+    </div>
+
+    <div class="reveal reveal-d1 obsidian-card rounded-2xl px-5 sm:px-10 py-6 sm:py-9 mb-7 w-full">
+     <p class="text-lg sm:text-3xl leading-relaxed sm:leading-loose tracking-wider font-light text-[#F3ECE0]">
+      「<span class="gloss-word" data-gloss="鲰生">鲰生</span><span class="gloss-word" data-gloss="说">说</span>我曰：‘<span class="gloss-word" data-gloss="距">距</span>关，<span class="gloss-word" data-gloss="毋">毋</span><span class="text-gold-foil font-bold text-2xl sm:text-4xl mx-1">内</span>诸侯，<br class="hidden sm:inline">秦地可尽<span class="gloss-word" data-gloss="王">王</span>也。’」
+     </p>
+     <div class="trans-box">
+      <div class="pt-3 border-t border-[#D4AF37]/15 text-xs sm:text-sm text-[#A39B8B] leading-relaxed text-left sm:text-center">
+       译：浅陋无知的小人劝我说：“把守函谷关，不要<strong class="text-[#E8C96F] font-normal">接纳</strong>诸侯进来，秦国故地就可以全部称王占有了。”
+      </div>
+     </div>
+     <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
+      <span class="text-[11px] tracking-wider text-[#D4AF37]/75">点击金色虚线词可弹出古义笺</span>
+      <span class="tracking-[0.18em] text-[#8C887D]">—— 司马迁《史记·鸿门宴》</span>
+     </div>
+    </div>
+
+    <!-- Interactive / Auto-animated Trap -->
+    <div id="trapContainer" class="reveal reveal-d2 flex flex-col items-center cursor-pointer" title="点击斩断误区">
+     <div class="trap-wrapper px-5 py-2">
+      <span class="trap-text text-base sm:text-2xl tracking-[0.16em] text-[#B8AFA0]">
+       现代直觉：内 ＝ <span class="text-[#EAE3D2] font-semibold">里面</span>？
+      </span>
+      <div class="slash-line"></div>
+     </div>
+
+     <div id="trapPunchline" class="mt-4 opacity-0 translate-y-2 transition-all duration-700 px-2">
+      <p class="text-base sm:text-xl text-cinnabar-glow font-medium tracking-wider">
+       「“不要里面诸侯”？按“里面”硬译，整句话根本讲不通！」
+      </p>
+      <p class="mt-2 text-xs sm:text-sm text-[#9A9488] tracking-wider leading-relaxed max-w-xl">
+       此处「内」读 <span class="font-mono-meta text-[#E8C96F]">nà</span>，通「纳」，作动词“接纳、放入”。要彻底打通「内」的方位、内心与通假诸义，须回到它的造字门户。
+      </p>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- SCENE 1: ACT I · 溯源 · 会意解字 -->
+  <section class="scene" data-scene="1" aria-label="第一幕：溯源解字">
+   <div class="max-w-4xl w-full flex flex-col items-center text-center">
+    <div class="reveal font-mono-meta text-[11px] tracking-[0.32em] text-[#D4AF37]/80 uppercase mb-4">
+     ACT I · 溯源 · 会意解字
+    </div>
+
+    <div class="reveal reveal-d1 grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-center w-full obsidian-card rounded-2xl p-5 sm:p-9">
+     <!-- Left: Interactive Historical Script SVG Anatomy -->
+     <div class="flex flex-col items-center justify-center">
+      <div class="flex items-center gap-1.5 mb-3 flex-wrap justify-center" role="tablist" aria-label="字形演变阶段">
+       <button type="button" class="script-tab active px-2.5 py-1 rounded-full text-[11px] tracking-wider" data-script="oracle" role="tab" aria-selected="true">甲骨文</button>
+       <button type="button" class="script-tab px-2.5 py-1 rounded-full text-[11px] tracking-wider" data-script="bronze" role="tab" aria-selected="false">金文</button>
+       <button type="button" class="script-tab px-2.5 py-1 rounded-full text-[11px] tracking-wider" data-script="seal" role="tab" aria-selected="false">小篆</button>
+      </div>
+
+      <svg id="etymologySvg" viewBox="0 0 180 210" class="w-36 h-40 sm:w-44 sm:h-48 overflow-visible" aria-label="内字构形示意">
+       <defs>
+        <linearGradient id="bronzeGradNei" gradientUnits="userSpaceOnUse" x1="25" y1="20" x2="155" y2="195">
+         <stop offset="0%" stop-color="#F5E1A4"/>
+         <stop offset="50%" stop-color="#D4AF37"/>
+         <stop offset="100%" stop-color="#8C6D32"/>
+        </linearGradient>
+        <linearGradient id="cinnabarGradNei" gradientUnits="userSpaceOnUse" x1="65" y1="45" x2="115" y2="165">
+         <stop offset="0%" stop-color="#F28B7E"/>
+         <stop offset="100%" stop-color="#D94A38"/>
+        </linearGradient>
+       </defs>
+       <!-- Subtle Medallion Frame -->
+       <circle cx="90" cy="105" r="80" fill="none" stroke="rgba(212,175,55,0.14)" stroke-width="1" stroke-dasharray="4 6"/>
+       <!-- Dynamic Script Layer -->
+       <g id="scriptLayer">
+        <!-- Oracle bone default: 冂 (屋室边界) + 入 (自外进入) -->
+        <path class="svg-stroke-anim" d="M 42 178 L 42 46 L 138 46 L 138 178" fill="none" stroke="url(#bronzeGradNei)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="svg-stroke-anim" d="M 32 178 L 52 178 M 128 178 L 148 178" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="2" stroke-linecap="round"/>
+        <!-- Inner radical: 入 -->
+        <path class="svg-stroke-anim svg-stroke-delay" d="M 90 68 L 62 152 M 85 82 L 118 152" fill="none" stroke="url(#cinnabarGradNei)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Subtle inward directional guide -->
+        <path class="svg-stroke-anim svg-stroke-delay" d="M 90 22 L 90 54 M 82 46 L 90 56 L 98 46" fill="none" stroke="rgba(232,201,111,0.55)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+       </g>
+      </svg>
+      <span id="scriptCaption" class="font-mono-meta text-[10px] tracking-[0.2em] text-[#8C887D] mt-1">甲骨文 · 从冂从入（自外步入屋室）</span>
+     </div>
+
+     <!-- Center: Radical Breakdown -->
+     <div class="flex flex-col gap-4 text-left border-y md:border-y-0 md:border-x border-[#D4AF37]/15 py-5 md:py-2 md:px-6">
+      <div>
+       <div class="flex items-baseline gap-2">
+        <span class="text-2xl font-bold text-[#E8C96F]">冂</span>
+        <span class="text-xs font-mono-meta text-[#8C887D]">jiōng · 外部轮廓</span>
+       </div>
+       <p class="text-xs sm:text-sm text-[#CFC7B8] mt-1 leading-relaxed">象形构件，像<span class="text-[#E8C96F]">屋室、门庭或边界</span>的围合之形（金文多作「宀」），界定内外之分。</p>
+      </div>
+      <div class="w-full h-px bg-[#D4AF37]/15"></div>
+      <div>
+       <div class="flex items-baseline gap-2">
+        <span class="text-2xl font-bold text-[#F28B7E]">入</span>
+        <span class="text-xs font-mono-meta text-[#8C887D]">rù · 内部构件</span>
+       </div>
+       <p class="text-xs sm:text-sm text-[#CFC7B8] mt-1 leading-relaxed">象形构件，像<span class="text-[#F28B7E]">自外进入</span>之形，表示从外部跨过门槛步入室内。</p>
+      </div>
+      <div class="w-full h-px bg-[#D4AF37]/15"></div>
+      <p class="text-[11px] sm:text-xs text-[#A39B8B] leading-relaxed">
+       《说文解字》：「<span class="text-[#EAE3D2]">内，入也。从口，自外而入也。</span>」故古汉语中「内」本可作动词“进入、纳入”，后分化出「纳」字专任动词义，「内」则专表所入之处。
+      </p>
+     </div>
+
+     <!-- Right: Monumental Character -->
+     <div class="flex flex-col items-center justify-center">
+      <div class="text-8xl sm:text-9xl font-black text-gold-foil leading-none select-none">内</div>
+      <div class="mt-3 flex items-center gap-2 font-mono-meta text-xs text-[#CFC7B8]">
+       <span class="px-2 py-0.5 rounded bg-[#1A1B20] border border-[#D4AF37]/30 text-[#E8C96F]">nèi</span>
+       <span class="text-[#787368]">/</span>
+       <span class="px-2 py-0.5 rounded bg-[#D94A38]/15 border border-[#D94A38]/40 text-[#F28B7E]">nà（通纳）</span>
+      </div>
+      <div class="mt-3 px-3 py-1 rounded border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-xs tracking-[0.2em] text-[#E8C96F]">
+       会意字 · 自外入室
+      </div>
+     </div>
+    </div>
+
+    <p class="reveal reveal-d2 mt-5 text-sm sm:text-lg tracking-wider text-[#EAE3D2] px-2">
+     造字之核：<span class="text-gold-foil font-semibold">自外而入 → 所入之处（里面、内部）</span>，亦由此保留古音通假「纳」。
+    </p>
+   </div>
+  </section>
+
+  <!-- SCENE 2: ACT II · 义项一 · 里面 / 内部 -->
+  <section class="scene" data-scene="2" aria-label="第二幕：里面与内部">
+   <div class="max-w-3xl w-full flex flex-col items-center">
+    <div class="reveal flex items-center flex-wrap justify-center gap-2.5 mb-3">
+     <span class="font-mono-meta text-[11px] tracking-[0.28em] text-[#D4AF37]/85">ACT II · 义项一</span>
+     <span class="px-2.5 py-0.5 rounded-full text-[11px] border border-[#D4AF37]/45 bg-[#D4AF37]/12 text-[#E8C96F]">核心本义 · 空间之始</span>
+    </div>
+
+    <!-- Derivation Chain -->
+    <div class="reveal reveal-d1 derivation-strip text-xs sm:text-sm tracking-widest text-[#A39B8B] mb-4">
+     <span class="px-2.5 py-1 rounded bg-[#1A1B20] border border-[#D4AF37]/20">自外入室</span>
+     <span class="text-[#D4AF37]/75">── 所入之处 ──▶</span>
+     <span class="px-2.5 py-1 rounded bg-[#D4AF37]/15 border border-[#D4AF37]/50 text-[#E8C96F] font-semibold">里面 / 内部</span>
+    </div>
+
+    <h2 class="reveal reveal-d1 text-3xl sm:text-5xl font-bold text-gold-foil tracking-[0.18em] mb-5">
+     里面 · 内部
+    </h2>
+
+    <div class="reveal reveal-d2 w-full grid grid-cols-1 gap-3.5">
+     <div class="obsidian-card rounded-xl p-5 sm:p-6">
+      <p class="text-base sm:text-2xl leading-relaxed tracking-wider text-[#F3ECE0]">
+       「有席卷天下，包举<span class="gloss-word" data-gloss="宇">宇</span><span class="text-gold-foil font-bold">内</span>，<span class="gloss-word" data-gloss="囊括">囊括</span>四海之意。」
+      </p>
+      <div class="trans-box">
+       <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+        译：有席卷天下、包举天下<strong class="text-[#E8C96F] font-normal">之内</strong>、囊括四海的雄心。
+       </div>
+      </div>
+      <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 贾谊《过秦论》</div>
+     </div>
+
+     <div class="obsidian-card rounded-xl p-5 sm:p-6">
+      <p class="text-base sm:text-2xl leading-relaxed tracking-wider text-[#F3ECE0]">
+       「君子敬而无失，与人恭而有礼，四海之<span class="text-gold-foil font-bold">内</span>，<span class="gloss-word" data-gloss="皆">皆</span>兄弟也。」
+      </p>
+      <div class="trans-box">
+       <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+        译：君子做事严肃认真而不出差错，待人谦恭合乎礼节，那么天下<strong class="text-[#E8C96F] font-normal">之内</strong>，人人都是兄弟。
+       </div>
+      </div>
+      <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 《论语·颜渊》</div>
+     </div>
+
+     <div class="tip-panel rounded-r-xl px-4 py-3 text-xs sm:text-sm text-[#CFC7B8] leading-relaxed">
+      <strong class="text-[#E8C96F] font-semibold">判定技巧：</strong>常位于「之」「宇」「海」之后作方位名词（如「宇内」「海内」「四海之内」），指具体空间或地域范围的里面，与「外」直接相对。
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- SCENE 3: ACT III · 义项二 · 内心 / 心里 -->
+  <section class="scene" data-scene="3" aria-label="第三幕：内心与心里">
+   <div class="max-w-3xl w-full flex flex-col items-center">
+    <div class="reveal flex items-center flex-wrap justify-center gap-2.5 mb-3">
+     <span class="font-mono-meta text-[11px] tracking-[0.28em] text-[#9CC2C1]">ACT III · 义项二</span>
+     <span class="px-2.5 py-0.5 rounded-full text-[11px] border border-[#5A7D7C]/60 bg-[#5A7D7C]/15 text-[#9CC2C1]">抽象引申 · 由境入心</span>
+    </div>
+
+    <!-- Derivation Chain -->
+    <div class="reveal reveal-d1 derivation-strip text-xs sm:text-sm tracking-widest text-[#A39B8B] mb-4">
+     <span class="px-2.5 py-1 rounded bg-[#1A1B20] border border-[#D4AF37]/20">空间内部</span>
+     <span class="text-[#9CC2C1]/80">── 由外入心 ──▶</span>
+     <span class="px-2.5 py-1 rounded bg-[#5A7D7C]/20 border border-[#5A7D7C]/60 text-[#9CC2C1] font-semibold">内心 / 心里</span>
+    </div>
+
+    <h2 class="reveal reveal-d1 text-3xl sm:text-5xl font-bold text-gold-foil tracking-[0.18em] mb-5">
+     内心 · 心里
+    </h2>
+
+    <div class="reveal reveal-d2 w-full grid grid-cols-1 gap-3.5">
+     <div class="obsidian-card rounded-xl p-5 sm:p-6">
+      <p class="text-base sm:text-2xl leading-relaxed tracking-wider text-[#F3ECE0]">
+       「<span class="text-gold-foil font-bold">内</span><span class="gloss-word" data-gloss="省">省</span>不<span class="gloss-word" data-gloss="疚">疚</span>，夫何忧何惧？」
+      </p>
+      <div class="trans-box">
+       <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+        译：<strong class="text-[#E8C96F] font-normal">内心</strong>自我反省而不感到愧疚，那还有什么可忧愁、可畏惧的呢？
+       </div>
+      </div>
+      <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 《论语·颜渊》</div>
+     </div>
+
+     <div class="obsidian-card rounded-xl p-5 sm:p-6">
+      <p class="text-base sm:text-2xl leading-relaxed tracking-wider text-[#F3ECE0]">
+       「<span class="gloss-word" data-gloss="色">色</span>厉而<span class="text-gold-foil font-bold">内</span><span class="gloss-word" data-gloss="荏">荏</span>，譬诸小人，其犹<span class="gloss-word" data-gloss="穿窬">穿窬</span>之盗也与？」
+      </p>
+      <div class="trans-box">
+       <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+        译：外表严厉而<strong class="text-[#E8C96F] font-normal">内心</strong>怯弱，拿小人来比喻，恐怕就像穿墙越壁的小偷一样吧？
+       </div>
+      </div>
+      <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 《论语·阳货》</div>
+     </div>
+
+     <div class="tip-panel rounded-r-xl px-4 py-3 text-xs sm:text-sm text-[#CFC7B8] leading-relaxed">
+      <strong class="text-[#9CC2C1] font-semibold">判定技巧：</strong>常与「色（外表神色）」「外（外在表现）」对举，或紧接心理动词（省、怀、疚、荏），指人的思想深处与真实心境。
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- SCENE 4: ACT IV · 义项三 · 宫廷 / 朝廷 (古今异义 · 高考高频) -->
+  <section class="scene" data-scene="4" aria-label="第四幕：宫廷与朝廷">
+   <div class="max-w-3xl w-full flex flex-col items-center">
+    <div class="reveal flex items-center flex-wrap justify-center gap-2.5 mb-3">
+     <span class="font-mono-meta text-[11px] tracking-[0.28em] text-[#D94A38]">ACT IV · 义项三 · 高考高频</span>
+     <span class="px-2.5 py-0.5 rounded-full text-[11px] border border-[#D94A38]/55 bg-[#D94A38]/15 text-[#FFD0C8] font-semibold">古今异义 · 特指尊位</span>
+    </div>
+
+    <!-- Derivation Chain -->
+    <div class="reveal reveal-d1 derivation-strip text-xs sm:text-sm tracking-widest text-[#A39B8B] mb-4">
+     <span class="px-2.5 py-1 rounded bg-[#1A1B20] border border-[#D4AF37]/20">屋室内部</span>
+     <span class="text-[#D94A38]/85">── 居中尊位 ──▶</span>
+     <span class="px-2.5 py-1 rounded bg-[#D94A38]/18 border border-[#D94A38]/55 text-[#F28B7E] font-semibold">宫廷 / 朝廷</span>
+    </div>
+
+    <h2 class="reveal reveal-d1 text-3xl sm:text-5xl font-bold text-gold-foil tracking-[0.18em] mb-5">
+     宫廷 · 朝廷
+    </h2>
+
+    <div class="reveal reveal-d2 w-full grid grid-cols-1 gap-3.5">
+     <div class="obsidian-card rounded-xl p-5 sm:p-6 border-[#D94A38]/28">
+      <p class="text-base sm:text-2xl leading-relaxed tracking-wider text-[#F3ECE0]">
+       「然侍卫之臣不<span class="gloss-word" data-gloss="懈">懈</span>于<span class="text-cinnabar-glow font-bold">内</span>，忠志之士<span class="gloss-word" data-gloss="忘身">忘身</span>于外者。」
+      </p>
+      <div class="trans-box">
+       <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+        译：然而侍卫大臣在<strong class="text-[#F28B7E] font-normal">宫廷（朝廷）内部</strong>毫不懈怠，忠诚有志的将士在外面（疆场）舍生忘死。
+       </div>
+      </div>
+      <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 诸葛亮《出师表》</div>
+     </div>
+
+     <div class="obsidian-card rounded-xl p-5 sm:p-6 border-[#D94A38]/28">
+      <p class="text-base sm:text-2xl leading-relaxed tracking-wider text-[#F3ECE0]">
+       「不宜偏私，使<span class="text-cinnabar-glow font-bold">内</span>外<span class="gloss-word" data-gloss="异法">异法</span>也。」
+      </p>
+      <div class="trans-box">
+       <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+        译：不应当偏袒私心，使<strong class="text-[#F28B7E] font-normal">宫内</strong>和朝廷（外面）刑赏法度不同。
+       </div>
+      </div>
+      <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 诸葛亮《出师表》</div>
+     </div>
+
+     <div class="tip-panel-cinnabar rounded-r-xl px-4 py-3 text-xs sm:text-sm text-[#CFC7B8] leading-relaxed">
+      <strong class="text-[#F28B7E] font-semibold">判定技巧：</strong>奏疏、史传中出现「侍卫」「宫中」「内外」等语境时，「内」特指皇宫、宫廷或朝廷内部（古代亦借指内室、妻妾），翻译不可笼统直译为“里面”。
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- SCENE 5: ACT V · 考点四 · 词类活用 · 名作状 (在国内 / 在家里) -->
+  <section class="scene" data-scene="5" aria-label="第五幕：名词作状语">
+   <div class="max-w-3xl w-full flex flex-col items-center">
+    <div class="reveal flex items-center flex-wrap justify-center gap-2.5 mb-3">
+     <span class="font-mono-meta text-[11px] tracking-[0.28em] text-[#D94A38]">ACT V · 考点四 · 高考高频</span>
+     <span class="px-2.5 py-0.5 rounded-full text-[11px] border border-[#D94A38]/60 bg-[#D94A38]/20 text-[#FFD0C8] font-semibold">词类活用 · 名词作状语</span>
+    </div>
+
+    <!-- Derivation Chain -->
+    <div class="reveal reveal-d1 derivation-strip text-xs sm:text-sm tracking-widest text-[#A39B8B] mb-4">
+     <span class="px-2.5 py-1 rounded bg-[#1A1B20] border border-[#D4AF37]/20">内部（方位名）</span>
+     <span class="text-[#D94A38]">── 直接饰动 ──▶</span>
+     <span class="px-2.5 py-1 rounded bg-[#D94A38]/20 border border-[#D94A38]/60 text-[#FFD0C8] font-semibold">在国内 / 在家里（状）</span>
+    </div>
+
+    <h2 class="reveal reveal-d1 text-3xl sm:text-5xl font-bold text-gold-foil tracking-[0.18em] mb-5">
+     在国内 · 在家里
+    </h2>
+
+    <div class="reveal reveal-d2 w-full grid grid-cols-1 gap-3.5">
+     <div class="obsidian-card rounded-xl p-5 sm:p-6 border-[#D94A38]/28">
+      <p class="text-base sm:text-2xl leading-relaxed tracking-wider text-[#F3ECE0]">
+       「<span class="text-cinnabar-glow font-bold">内</span>立法度，<span class="gloss-word" data-gloss="务">务</span>耕织，修守战之具；外<span class="gloss-word" data-gloss="连衡">连衡</span>而斗诸侯。」
+      </p>
+      <div class="trans-box">
+       <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+        译：<strong class="text-[#F28B7E] font-normal">在国内（对内）</strong>建立法规制度，致力耕种纺织，修造守战器械；对外实行连横策略使诸侯自相争斗。
+       </div>
+      </div>
+      <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 贾谊《过秦论》</div>
+     </div>
+
+     <div class="obsidian-card rounded-xl p-5 sm:p-6 border-[#D94A38]/28">
+      <p class="text-base sm:text-2xl leading-relaxed tracking-wider text-[#F3ECE0]">
+       「外无<span class="gloss-word" data-gloss="期功">期功</span>强近之亲，<span class="text-cinnabar-glow font-bold">内</span>无应门五尺之<span class="gloss-word" data-gloss="僮">僮</span>。」
+      </p>
+      <div class="trans-box">
+       <div class="text-xs sm:text-sm text-[#A39B8B] leading-relaxed">
+        译：在外面没有关系较近的亲戚，<strong class="text-[#F28B7E] font-normal">在家里</strong>没有照应门户的童仆。
+       </div>
+      </div>
+      <div class="mt-3 text-right text-xs sm:text-sm text-[#787368]">—— 李密《陈情表》</div>
+     </div>
+
+     <div class="tip-panel-cinnabar rounded-r-xl px-4 py-3 text-xs sm:text-sm text-[#CFC7B8] leading-relaxed">
+      <strong class="text-[#F28B7E] font-semibold">判定技巧：</strong>「内 + 动词（立 / 无 / 惑）」，方位名词直接位于动词前表动作发生的处所或范围，且常与「外 + 动词」对仗，必须补出介词译为「在国内 / 对内 / 在家里」。
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- SCENE 6: ACT VI · 考点五 · 通假字 · 通“纳”(nà) -->
+  <section class="scene" data-scene="6" aria-label="第六幕：通假字通纳">
+   <div class="max-w-3xl w-full flex flex-col items-center">
+    <div class="reveal flex items-center flex-wrap justify-center gap-2.5 mb-3">
+     <span class="font-mono-meta text-[11px] tracking-[0.28em] text-[#D94A38]">ACT VI · 考点五 · 高考最高频</span>
+     <span class="px-2.5 py-0.5 rounded-full text-[11px] border border-[#D94A38]/65 bg-[#D94A38]/22 text-[#FFD0C8] font-semibold">通假字 · 读 nà</span>
+    </div>
+
+    <!-- Derivation Chain -->
+    <div class="reveal reveal-d1 derivation-strip text-xs sm:text-sm tracking-widest text-[#A39B8B] mb-4">
+     <span class="px-2.5 py-1 rounded bg-[#1A1B20] border border-[#D4AF37]/20">内（古读 nà）</span>
+     <span class="text-[#D94A38]">── 本义留存 · 通假 ──▶</span>
+     <span class="px-2.5 py-1 rounded bg-[#D94A38]/22 border border-[#D94A38]/65 text-[#FFD0C8] font-semibold">纳 · 纳入 / 接纳 / 放入</span>
+    </div>
+
+    <h2 class="reveal reveal-d1 text-3xl sm:text-5xl font-bold text-cinnabar-glow tracking-[0.14em] mb-5">
+     通「纳」· 接纳放入
+    </h2>
+
+    <div class="reveal reveal-d2 w-full grid grid-cols-1 gap-3.5">
+     <div class="obsidian-card-cinnabar rounded-xl p-5 sm:p-6">
+      <p class="text-base sm:text-2xl leading-relaxed tracking-wider text-[#F3ECE0]">
+       「<span class="gloss-word" data-gloss="交戟">交戟</span>之卫士欲止不<span class="text-cinnabar-glow font-bold text-xl sm:text-3xl mx-0.5">内</span>，樊哙侧其盾以撞，卫士<span class="gloss-word" data-gloss="仆">仆</span>地。」
+      </p>
+      <div class="trans-box">
+       <div class="text-xs sm:text-sm text-[#CFC7B8] leading-relaxed">
+        译：持戟交叉守卫军门的卫士想阻止他、不<strong class="text-[#F28B7E] font-semibold">放入（接纳）</strong>，樊哙侧举盾牌一撞，卫士跌倒在地。
+       </div>
+      </div>
+      <div class="mt-3 text-right text-xs sm:text-sm text-[#8C887D]">—— 司马迁《史记·鸿门宴》</div>
+     </div>
+
+     <div class="obsidian-card-cinnabar rounded-xl p-5 sm:p-6">
+      <p class="text-base sm:text-2xl leading-relaxed tracking-wider text-[#F3ECE0]">
+       「非所以<span class="text-cinnabar-glow font-bold text-xl sm:text-3xl mx-0.5">内</span>交于孺子之父母也，非所以<span class="gloss-word" data-gloss="要誉">要誉</span>于乡党朋友也。」
+      </p>
+      <div class="trans-box">
+       <div class="text-xs sm:text-sm text-[#CFC7B8] leading-relaxed">
+        译：这不是为了借此去<strong class="text-[#F28B7E] font-semibold">结交（接纳交好）</strong>那小孩的父母，也不是为了在乡邻朋友中博取名誉。
+       </div>
+      </div>
+      <div class="mt-3 text-right text-xs sm:text-sm text-[#8C887D]">—— 《孟子·公孙丑上》</div>
+     </div>
+
+     <div class="tip-panel-cinnabar rounded-r-xl px-4 py-3 text-xs sm:text-sm text-[#CFC7B8] leading-relaxed">
+      <strong class="text-[#FFD0C8] font-semibold">判定技巧：</strong>前有否定副词「毋」「不」或「所以」，后可带宾语（如「毋内诸侯」「欲止不内」「内交」），只要「内」充当及物谓语动词，即读 <span class="font-mono-meta text-[#F28B7E]">nà</span>，通「纳」（纳入、接纳、放入）。
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- SCENE 7: FINALE · 语境试炼 · 印鉴断义 -->
+  <section class="scene" data-scene="7" aria-label="终幕：印鉴断义试炼">
+   <div class="max-w-3xl w-full flex flex-col items-center">
+    <div class="reveal flex items-center justify-between w-full mb-3.5 px-1 gap-2">
+     <span class="font-mono-meta text-[11px] tracking-[0.26em] text-[#D4AF37]/85">FINALE · 语境试炼 · 印鉴断义</span>
+     <div class="flex items-center gap-3 font-mono-meta text-xs">
+      <span id="quizScoreBadge" class="px-2 py-0.5 rounded bg-[#D4AF37]/12 border border-[#D4AF37]/35 text-[#E8C96F]">得分 0 / 5</span>
+      <span id="quizProgress" class="text-[#D4AF37]">01 / 05</span>
+     </div>
+    </div>
+
+    <!-- Quiz Card -->
+    <div id="quizCard" class="reveal reveal-d1 obsidian-card rounded-2xl p-5 sm:p-9 w-full relative overflow-hidden">
+     <!-- Stamp Overlay -->
+     <div id="quizStamp" class="seal-stamp absolute top-4 right-4 sm:top-5 sm:right-5 w-12 h-12 sm:w-14 sm:h-14 text-xl sm:text-2xl font-bold pointer-events-none">
+      确
+     </div>
+
+     <div class="flex items-center justify-between gap-3 mb-2.5 pr-14">
+      <div class="text-xs tracking-[0.18em] text-[#8C887D]" id="quizSource">—— 出处</div>
+      <button id="quizTransBtn" type="button" class="px-2.5 py-0.5 rounded-full border border-[#D4AF37]/35 bg-[#141519]/80 hover:border-[#E8C96F] text-[11px] text-[#E8C96F] tracking-wider transition-all shrink-0">
+       译文
+      </button>
+     </div>
+
+     <p id="quizSentence" class="text-lg sm:text-3xl leading-relaxed tracking-wider text-[#F3ECE0] pr-12 min-h-[4.2rem]">
+      加载中...
+     </p>
+
+     <!-- Per-question Modern Translation -->
+     <div class="trans-box">
+      <div id="quizTransText" class="pt-3 border-t border-[#D4AF37]/15 text-xs sm:text-sm text-[#A39B8B] leading-relaxed"></div>
+     </div>
+
+     <!-- Feedback / Hint Area -->
+     <div id="quizFeedback" class="mt-4 min-h-[2.5rem] text-xs sm:text-sm tracking-wide leading-relaxed text-[#A39B8B] transition-all">
+      请择一青铜印鉴，判定句中「内」之确义（每题答案唯一）。
+     </div>
+
+     <!-- 5 Bronze Seal Options -->
+     <div id="quizOptions" class="mt-5 grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5">
+      <button type="button" class="seal-btn rounded-lg py-2.5 sm:py-3 px-2 text-xs sm:text-sm font-medium tracking-wider" data-ans="里面/内部">里面/内部</button>
+      <button type="button" class="seal-btn rounded-lg py-2.5 sm:py-3 px-2 text-xs sm:text-sm font-medium tracking-wider" data-ans="内心/心里">内心/心里</button>
+      <button type="button" class="seal-btn rounded-lg py-2.5 sm:py-3 px-2 text-xs sm:text-sm font-medium tracking-wider" data-ans="宫廷/朝廷">宫廷/朝廷</button>
+      <button type="button" class="seal-btn rounded-lg py-2.5 sm:py-3 px-2 text-xs sm:text-sm font-medium tracking-wider" data-ans="在国内/对内">在国内/对内</button>
+      <button type="button" class="seal-btn rounded-lg py-2.5 sm:py-3 px-2 text-xs sm:text-sm font-medium tracking-wider col-span-2 sm:col-span-1" data-ans="通“纳”·接纳">通“纳”·接纳</button>
+     </div>
+
+     <!-- Next Question Button (Shown after correct answer) -->
+     <div id="quizNextRow" class="hidden mt-5 pt-4 border-t border-[#D4AF37]/15 flex items-center justify-between gap-3">
+      <span id="quizNextMeta" class="font-mono-meta text-[11px] text-[#8C887D]"></span>
+      <button id="quizNextBtn" type="button" class="px-4 py-1.5 rounded-full border border-[#E8C96F]/70 bg-[#D4AF37]/18 hover:bg-[#D4AF37]/30 text-xs sm:text-sm text-[#E8C96F] tracking-widest transition-all">
+       下一题 →
+      </button>
+     </div>
+    </div>
+
+    <!-- Completion Summary (Hidden until finished) -->
+    <div id="quizSummary" class="hidden obsidian-card rounded-2xl p-6 sm:p-10 w-full text-center flex-col items-center">
+     <div id="summarySeal" class="seal-stamp stamped w-20 h-20 text-3xl font-bold mb-4">通</div>
+     <h3 class="text-2xl sm:text-3xl font-bold text-gold-foil tracking-[0.2em]">五义贯通 · 印鉴已成</h3>
+     <p id="summaryScoreLine" class="mt-2 font-mono-meta text-sm text-[#E8C96F] tracking-wider">
+      本次一次命中 5 / 5 题
+     </p>
+     <p class="mt-2.5 text-xs sm:text-sm text-[#B8AFA0] tracking-wider max-w-md leading-relaxed">
+      从「自外入室」的造字门户出发，你已打通「内」在高考文言文中的空间本义、内心引申、宫廷特指、名作状与通假「纳」五重核心脉络。
+     </p>
+     <div id="summaryReviewStrip" class="mt-5 flex flex-wrap justify-center gap-2 max-w-lg"></div>
+     <div class="mt-6 flex flex-wrap justify-center gap-3">
+      <button id="replayQuizBtn" type="button" class="px-5 py-2.5 rounded-full border border-[#D4AF37]/55 bg-[#D4AF37]/12 hover:bg-[#D4AF37]/25 text-xs sm:text-sm text-[#E8C96F] tracking-widest transition-all">
+       再试一次
+      </button>
+      <button id="restartAllBtn" type="button" class="px-5 py-2.5 rounded-full border border-[#EAE3D2]/25 hover:border-[#EAE3D2]/60 text-xs sm:text-sm text-[#EAE3D2] tracking-widest transition-all">
+       重温全剧
+      </button>
+     </div>
+    </div>
+   </div>
+  </section>
+
+ </main>
+
+ <!-- Bottom Minimalist Navigation & Progress HUD -->
+ <footer id="bottomHud" class="hud-element fixed bottom-0 left-0 right-0 z-30 flex flex-col">
+  <div class="flex items-center justify-between px-3 sm:px-8 pb-3">
+   <!-- Prev Button -->
+   <button id="prevBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs tracking-widest text-[#A39B8B] hover:text-[#E8C96F] transition-colors disabled:opacity-25">
+    <span>←</span><span class="hidden sm:inline">上一幕</span>
+   </button>
+
+   <!-- Scene Dots -->
+   <div id="sceneDots" class="flex items-center gap-2 sm:gap-3" role="tablist" aria-label="剧幕进度">
+    <!-- Populated by JS -->
+   </div>
+
+   <!-- Next Button -->
+   <button id="nextBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs tracking-widest text-[#A39B8B] hover:text-[#E8C96F] transition-colors disabled:opacity-25">
+    <span class="hidden sm:inline">下一幕</span><span>→</span>
+   </button>
+  </div>
+
+  <!-- Thin Glowing Auto-Play / Scene Progress Bar -->
+  <div class="w-full h-[2px] bg-[#D4AF37]/12 relative overflow-hidden">
+   <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-[#8C6D32] via-[#E8C96F] to-[#D94A38] shadow-[0_0_10px_#E8C96F]"></div>
+  </div>
+ </footer>
+
+ <!-- Semantic Constellation Map Modal -->
+ <div id="mapModal" class="fixed inset-0 z-50 bg-[#07080A]/90 backdrop-blur-md hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+  <div class="obsidian-card rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden relative">
+   <div class="flex items-center justify-between border-b border-[#D4AF37]/20 px-5 sm:px-7 py-4 shrink-0">
+    <div>
+     <h3 id="mapModalTitle" class="text-lg sm:text-xl font-bold text-gold-foil tracking-[0.2em]">「内」语义星链总览</h3>
+     <p class="font-mono-meta text-[10px] text-[#8C887D] mt-0.5">点击星链节点或下方目录直达对应剧幕</p>
+    </div>
+    <button id="closeMapBtn" type="button" class="w-8 h-8 rounded-full border border-[#D4AF37]/30 flex items-center justify-center text-[#D4AF37] hover:bg-[#D4AF37]/15" aria-label="关闭星链总览">✕</button>
+   </div>
+
+   <div id="mapScrollArea" class="flex-1 overflow-y-auto px-5 sm:px-7 py-4">
+    <!-- Mini Visual Constellation Diagram -->
+    <div class="mb-4 rounded-xl border border-[#D4AF37]/18 bg-[#0E0F14]/80 p-3">
+     <svg viewBox="0 0 600 170" class="w-full h-auto block" aria-label="内字语义星链图">
+      <!-- Connecting Lines -->
+      <g stroke="rgba(212,175,55,0.32)" stroke-width="1.2" fill="none">
+       <line x1="88" y1="85" x2="215" y2="85" />
+       <line x1="215" y1="85" x2="365" y2="34" />
+       <line x1="215" y1="85" x2="365" y2="85" />
+       <line x1="215" y1="85" x2="365" y2="136" />
+       <path d="M 88 85 Q 150 155 512 136" stroke="rgba(217,74,56,0.5)" stroke-dasharray="4 4"/>
+       <line x1="365" y1="34" x2="512" y2="56" stroke="rgba(212,175,55,0.22)" />
+       <line x1="365" y1="85" x2="512" y2="56" stroke="rgba(212,175,55,0.22)" />
+      </g>
+      <!-- Node: Origin (Scene 1) -->
+      <g class="constellation-node map-jump" data-target="1">
+       <circle cx="88" cy="85" r="24" fill="#141519" stroke="#E8C96F" stroke-width="1.8" />
+       <text x="88" y="82" text-anchor="middle" fill="#E8C96F" font-size="13" font-weight="700">自外入室</text>
+       <text x="88" y="98" text-anchor="middle" fill="#8C887D" font-size="9">01 溯源</text>
+      </g>
+      <!-- Node: Space (Scene 2) -->
+      <g class="constellation-node map-jump" data-target="2">
+       <circle cx="215" cy="85" r="24" fill="#181920" stroke="#D4AF37" stroke-width="1.6" />
+       <text x="215" y="82" text-anchor="middle" fill="#EAE3D2" font-size="12" font-weight="600">里面内部</text>
+       <text x="215" y="98" text-anchor="middle" fill="#D4AF37" font-size="9">02 本义</text>
+      </g>
+      <!-- Node: Mind (Scene 3) -->
+      <g class="constellation-node map-jump" data-target="3">
+       <circle cx="365" cy="34" r="22" fill="#14191D" stroke="#9CC2C1" stroke-width="1.5" />
+       <text x="365" y="31" text-anchor="middle" fill="#9CC2C1" font-size="11" font-weight="600">内心心里</text>
+       <text x="365" y="45" text-anchor="middle" fill="#8C887D" font-size="8.5">03 抽象</text>
+      </g>
+      <!-- Node: Palace (Scene 4) -->
+      <g class="constellation-node map-jump" data-target="4">
+       <circle cx="365" cy="85" r="22" fill="#1D1415" stroke="#D94A38" stroke-width="1.5" />
+       <text x="365" y="82" text-anchor="middle" fill="#F28B7E" font-size="11" font-weight="600">宫廷朝廷</text>
+       <text x="365" y="96" text-anchor="middle" fill="#8C887D" font-size="8.5">04 古今异义</text>
+      </g>
+      <!-- Node: Adverbial (Scene 5) -->
+      <g class="constellation-node map-jump" data-target="5">
+       <circle cx="365" cy="136" r="22" fill="#1D1415" stroke="#D94A38" stroke-width="1.5" />
+       <text x="365" y="133" text-anchor="middle" fill="#FFD0C8" font-size="11" font-weight="600">在国内</text>
+       <text x="365" y="147" text-anchor="middle" fill="#8C887D" font-size="8.5">05 名作状</text>
+      </g>
+      <!-- Node: Finale (Scene 7) -->
+      <g class="constellation-node map-jump" data-target="7">
+       <circle cx="512" cy="56" r="22" fill="#1B1810" stroke="#E8C96F" stroke-width="1.6" />
+       <text x="512" y="53" text-anchor="middle" fill="#E8C96F" font-size="11" font-weight="700">印鉴断义</text>
+       <text x="512" y="67" text-anchor="middle" fill="#8C887D" font-size="8.5">07 试炼</text>
+      </g>
+      <!-- Node: Loanword 纳 (Scene 6) -->
+      <g class="constellation-node map-jump" data-target="6">
+       <circle cx="512" cy="136" r="24" fill="#241313" stroke="#D94A38" stroke-width="1.8" />
+       <text x="512" y="133" text-anchor="middle" fill="#FFD0C8" font-size="11" font-weight="700">通“纳”</text>
+       <text x="512" y="147" text-anchor="middle" fill="#F28B7E" font-size="8.5">06 读 nà</text>
+      </g>
+     </svg>
+    </div>
+
+    <!-- 8-Scene Jump Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
+     <button type="button" class="map-jump p-3 rounded-xl border border-[#D4AF37]/20 bg-[#141519]/75 hover:border-[#D4AF37]/75 transition-all" data-target="0">
+      <div class="text-[10px] font-mono-meta text-[#D4AF37]">00 · PROLOGUE</div>
+      <div class="text-sm font-semibold text-[#EAE3D2] mt-0.5">破局 · 望文生义陷阱（毋内诸侯）</div>
+     </button>
+     <button type="button" class="map-jump p-3 rounded-xl border border-[#D4AF37]/20 bg-[#141519]/75 hover:border-[#D4AF37]/75 transition-all" data-target="1">
+      <div class="text-[10px] font-mono-meta text-[#D4AF37]">01 · ORIGIN</div>
+      <div class="text-sm font-semibold text-[#EAE3D2] mt-0.5">溯源 · 冂（屋室）＋ 入（进入）</div>
+     </button>
+     <button type="button" class="map-jump p-3 rounded-xl border border-[#D4AF37]/20 bg-[#141519]/75 hover:border-[#D4AF37]/75 transition-all" data-target="2">
+      <div class="text-[10px] font-mono-meta text-[#E8C96F]">02 · 空间本义</div>
+      <div class="text-sm font-semibold text-[#EAE3D2] mt-0.5">里面 / 内部（包举宇内）</div>
+     </button>
+     <button type="button" class="map-jump p-3 rounded-xl border border-[#5A7D7C]/35 bg-[#141519]/75 hover:border-[#9CC2C1] transition-all" data-target="3">
+      <div class="text-[10px] font-mono-meta text-[#9CC2C1]">03 · 抽象引申</div>
+      <div class="text-sm font-semibold text-[#EAE3D2] mt-0.5">内心 / 心里（内省不疚）</div>
+     </button>
+     <button type="button" class="map-jump p-3 rounded-xl border border-[#D94A38]/35 bg-[#141519]/75 hover:border-[#D94A38] transition-all" data-target="4">
+      <div class="text-[10px] font-mono-meta text-[#F28B7E]">04 · 古今异义（高频）</div>
+      <div class="text-sm font-semibold text-[#EAE3D2] mt-0.5">宫廷 / 朝廷（不懈于内）</div>
+     </button>
+     <button type="button" class="map-jump p-3 rounded-xl border border-[#D94A38]/35 bg-[#141519]/75 hover:border-[#D94A38] transition-all" data-target="5">
+      <div class="text-[10px] font-mono-meta text-[#F28B7E]">05 · 名作状（高频）</div>
+      <div class="text-sm font-semibold text-[#EAE3D2] mt-0.5">在国内 / 在家里（内立法度）</div>
+     </button>
+     <button type="button" class="map-jump p-3 rounded-xl border border-[#D94A38]/45 bg-[#D94A38]/12 hover:border-[#D94A38] transition-all" data-target="6">
+      <div class="text-[10px] font-mono-meta text-[#FFD0C8]">06 · 通假字（最高频）</div>
+      <div class="text-sm font-semibold text-[#FFD0C8] mt-0.5">通“纳” · 接纳放入（欲止不内）</div>
+     </button>
+     <button type="button" class="map-jump p-3 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 hover:border-[#E8C96F] transition-all" data-target="7">
+      <div class="text-[10px] font-mono-meta text-[#E8C96F]">07 · FINALE</div>
+      <div class="text-sm font-semibold text-[#E8C96F] mt-0.5">语境试炼 · 印鉴断义（5题计分）</div>
+     </button>
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <!-- 25-Word Portable Lexicon Modal -->
+ <div id="glossaryModal" class="fixed inset-0 z-50 bg-[#07080A]/90 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle">
+  <div class="obsidian-card rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden relative">
+   <!-- Header -->
+   <div class="flex items-center justify-between border-b border-[#D4AF37]/20 px-4 sm:px-7 py-4 shrink-0 gap-2">
+    <div>
+     <h3 id="glossaryModalTitle" class="text-base sm:text-xl font-bold text-gold-foil tracking-[0.18em]">古义词库 · 随身笺</h3>
+     <p id="glossaryProgressText" class="font-mono-meta text-[11px] text-[#8C887D] mt-0.5">已查阅 0 / 25 · 已收藏 0</p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+     <button id="maskToggleBtn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border border-[#D4AF37]/30 bg-[#141519]/80 hover:border-[#E8C96F] text-[11px] sm:text-xs text-[#EAE3D2] transition-all" title="遮盖释义以自测记忆">
+      <span id="maskDot" class="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/45"></span>
+      <span>自测遮罩</span>
+     </button>
+     <button id="closeGlossaryBtn" type="button" class="w-8 h-8 rounded-full border border-[#D4AF37]/30 flex items-center justify-center text-[#D4AF37] hover:bg-[#D4AF37]/15" aria-label="关闭词库">✕</button>
+    </div>
+   </div>
+
+   <!-- Search & Filter Bar -->
+   <div class="px-4 sm:px-7 py-3.5 border-b border-[#D4AF37]/15 flex flex-col gap-3 shrink-0 bg-[#0E0F13]/60">
+    <input id="glossarySearch" type="search" placeholder="搜索词条、拼音、释义或出处（如：鲰生 / 鸿门宴 / shuì）..." autocomplete="off"
+       class="w-full px-3.5 py-2 rounded-xl bg-[#0B0C0E]/90 border border-[#D4AF37]/25 focus:border-[#E8C96F] focus:outline-none text-xs sm:text-sm text-[#EAE3D2] placeholder-[#787368]" />
+    <div id="glossaryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+     <button type="button" class="filter-chip px-3 py-1 rounded-full text-xs border border-[#E8C96F] bg-[#D4AF37]/20 text-[#E8C96F] shrink-0 transition-all" data-filter="全部">全部 (25)</button>
+     <button type="button" class="filter-chip px-3 py-1 rounded-full text-xs border border-[#D4AF37]/25 bg-[#141519]/80 text-[#A39B8B] hover:border-[#E8C96F] shrink-0 transition-all" data-filter="古今异义">古今异义</button>
+     <button type="button" class="filter-chip px-3 py-1 rounded-full text-xs border border-[#D4AF37]/25 bg-[#141519]/80 text-[#A39B8B] hover:border-[#E8C96F] shrink-0 transition-all" data-filter="通假 / 活用">通假 / 活用</button>
+     <button type="button" class="filter-chip px-3 py-1 rounded-full text-xs border border-[#D4AF37]/25 bg-[#141519]/80 text-[#A39B8B] hover:border-[#E8C96F] shrink-0 transition-all" data-filter="高频实词">高频实词</button>
+     <button type="button" class="filter-chip px-3 py-1 rounded-full text-xs border border-[#D4AF37]/25 bg-[#141519]/80 text-[#A39B8B] hover:border-[#E8C96F] shrink-0 transition-all" data-filter="虚词 / 副词">虚词 / 副词</button>
+     <button type="button" class="filter-chip px-3 py-1 rounded-full text-xs border border-[#D4AF37]/25 bg-[#141519]/80 text-[#A39B8B] hover:border-[#E8C96F] shrink-0 transition-all" data-filter="★ 收藏">★ 收藏</button>
+    </div>
+   </div>
+
+   <!-- Cards Container -->
+   <div id="glossaryList" class="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 content-start">
+    <!-- Populated by JS -->
+   </div>
+  </div>
+ </div>
+
+ <!-- Adaptive Floating Gloss Popover -->
+ <div id="glossPopover" role="tooltip" aria-hidden="true">
+  <div id="glossArrow"></div>
+  <div class="flex items-center justify-between gap-2 mb-1.5">
+   <div class="flex items-baseline gap-1.5 min-w-0">
+    <span id="popWord" class="text-base font-bold text-[#E8C96F]"></span>
+    <span id="popPinyin" class="font-mono-meta text-[11px] text-[#CFC7B8]"></span>
+   </div>
+   <div class="flex items-center gap-1.5 shrink-0">
+    <span id="popTag" class="font-mono-meta text-[10px] px-1.5 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#E8C96F] border border-[#D4AF37]/35"></span>
+    <button id="popStarBtn" type="button" class="text-sm leading-none px-1 text-[#787368] hover:text-[#E8C96F] transition-colors" title="收藏此词">☆</button>
+   </div>
+  </div>
+  <p id="popMeaning" class="text-xs sm:text-[13px] text-[#EAE3D2] leading-relaxed m-0"></p>
+ </div>
+
+ <script>
+    const GLOSS_DICT = [
+   // Scene 0: 《史记·鸿门宴》 (5 words)
+   { word: '鲰生', pinyin: 'zōu shēng', tag: '高频实词', meaning: '浅陋无知的小人，古时用作鄙称。刘邦以此推脱据守函谷关的责任。', scene: 0, quote: '《史记·鸿门宴》：「鲰生说我曰：距关，毋内诸侯」' },
+   { word: '说', pinyin: 'shuì', tag: '古今异义', meaning: '劝说、说服。读 shuì，今义多读 shuō 指“说话、讲”。', scene: 0, quote: '《史记·鸿门宴》：「鲰生说我曰」' },
+   { word: '距', pinyin: 'jù', tag: '通假 / 活用', meaning: '通“拒”，把守、据守（函谷关）。', scene: 0, quote: '《史记·鸿门宴》：「距关，毋内诸侯」' },
+   { word: '毋', pinyin: 'wú', tag: '虚词 / 副词', meaning: '不要、不可，表禁止或劝阻的否定副词。', scene: 0, quote: '《史记·鸿门宴》：「距关，毋内诸侯」' },
+   { word: '王', pinyin: 'wàng', tag: '通假 / 活用', meaning: '称王、统治天下。名词活用为动词，读第四声 wàng。', scene: 0, quote: '《史记·鸿门宴》：「秦地可尽王也」' },
+
+   // Scene 2: 《过秦论》 & 《论语·颜渊》 (3 words)
+   { word: '宇', pinyin: 'yǔ', tag: '古今异义', meaning: '本义为屋檐，引申为四方空间、天下。“宇内”即天下之内。', scene: 2, quote: '《过秦论》：「包举宇内，囊括四海之意」' },
+   { word: '囊括', pinyin: 'náng kuò', tag: '高频实词', meaning: '像用口袋扎住一样把全部事物包罗在内，形容并吞天下。', scene: 2, quote: '《过秦论》：「包举宇内，囊括四海之意」' },
+   { word: '皆', pinyin: 'jiē', tag: '虚词 / 副词', meaning: '全、都、全部。', scene: 2, quote: '《论语·颜渊》：「四海之内，皆兄弟也」' },
+
+   // Scene 3: 《论语·颜渊》 & 《论语·阳货》 (5 words)
+   { word: '省', pinyin: 'xǐng', tag: '高频实词', meaning: '自我反省、审察内心。读 xǐng。', scene: 3, quote: '《论语·颜渊》：「内省不疚，夫何忧何惧」' },
+   { word: '疚', pinyin: 'jiù', tag: '高频实词', meaning: '本义为久病，引申为内心痛苦、愧疚不安。', scene: 3, quote: '《论语·颜渊》：「内省不疚，夫何忧何惧」' },
+   { word: '色', pinyin: 'sè', tag: '古今异义', meaning: '脸色、神色、外在容态。今义多指“色彩、颜色”。', scene: 3, quote: '《论语·阳货》：「色厉而内荏」' },
+   { word: '荏', pinyin: 'rěn', tag: '高频实词', meaning: '柔弱、怯弱。与“厉（严厉）”构成鲜明反义对举。', scene: 3, quote: '《论语·阳货》：「色厉而内荏」' },
+   { word: '穿窬', pinyin: 'chuān yú', tag: '高频实词', meaning: '穿墙打洞、翻越墙壁，代指鬼祟行窃的小偷。', scene: 3, quote: '《论语·阳货》：「其犹穿窬之盗也与」' },
+
+   // Scene 4: 诸葛亮《出师表》 (3 words)
+   { word: '懈', pinyin: 'xiè', tag: '高频实词', meaning: '松懈、懈怠、懒散。', scene: 4, quote: '《出师表》：「然侍卫之臣不懈于内」' },
+   { word: '忘身', pinyin: 'wàng shēn', tag: '高频实词', meaning: '舍生忘死，将个人安危置之度外。', scene: 4, quote: '《出师表》：「忠志之士忘身于外者」' },
+   { word: '异法', pinyin: 'yì fǎ', tag: '古今异义', meaning: '刑赏的法度标准不同。“异”为不同，“法”为法度。', scene: 4, quote: '《出师表》：「不宜偏私，使内外异法也」' },
+
+   // Scene 5: 《过秦论》 & 《陈情表》 (4 words)
+   { word: '务', pinyin: 'wù', tag: '高频实词', meaning: '致力、专心从事。“务耕织”即致力发展农业与纺织。', scene: 5, quote: '《过秦论》：「内立法度，务耕织」' },
+   { word: '连衡', pinyin: 'lián héng', tag: '通假 / 活用', meaning: '通“连横”，战国时秦国瓦解六国合纵、各个击破的外交策略。', scene: 5, quote: '《过秦论》：「外连衡而斗诸侯」' },
+   { word: '期功', pinyin: 'jī gōng', tag: '古今异义', meaning: '古代按丧服划分的较近亲属，期服（一年）与功服（大功九月、小功五月）。', scene: 5, quote: '《陈情表》：「外无期功强近之亲」' },
+   { word: '僮', pinyin: 'tóng', tag: '通假 / 活用', meaning: '通“童”，未成年的仆人、童仆。', scene: 5, quote: '《陈情表》：「内无应门五尺之僮」' },
+
+   // Scene 6: 《史记·鸿门宴》 & 《孟子·公孙丑上》 (3 words)
+   { word: '交戟', pinyin: 'jiāo jǐ', tag: '高频实词', meaning: '把长戟交叉架起（以封锁军门、阻挡通行）。', scene: 6, quote: '《史记·鸿门宴》：「交戟之卫士欲止不内」' },
+   { word: '仆', pinyin: 'pū', tag: '高频实词', meaning: '向前跌倒、倒地。读 pū。', scene: 6, quote: '《史记·鸿门宴》：「樊哙侧其盾以撞，卫士仆地」' },
+   { word: '要誉', pinyin: 'yāo yù', tag: '高频实词', meaning: '博取名誉。“要”读 yāo，意为求取、谋求。', scene: 6, quote: '《孟子·公孙丑上》：「非所以要誉于乡党朋友也」' },
+
+   // Scene 7 Quiz: 王勃《送杜少府之任蜀州》 & 《史记·屈原列传》 (2 words)
+   { word: '比邻', pinyin: 'bǐ lín', tag: '古今异义', meaning: '近邻、紧挨着的邻居。“比”读 bì，意为挨着、靠近。', scene: 7, quizIdx: 0, quote: '《送杜少府之任蜀州》：「海内存知己，天涯若比邻」' },
+   { word: '惑', pinyin: 'huò', tag: '高频实词', meaning: '被迷惑、受蒙蔽。此处表被动，指楚怀王在宫内被郑袖迷惑。', scene: 7, quizIdx: 3, quote: '《史记·屈原列传》：「故内惑于郑袖，外欺于张仪」' }
+  ];
+
+  const GLOSS_MAP = Object.create(null);
+  GLOSS_DICT.forEach(item => { GLOSS_MAP[item.word] = item; });
+
+    const AudioEngine = (() => {
+   let ctx = null;
+   let enabled = false;
+
+   function init() {
+    try {
+     if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+     }
+     if (ctx && ctx.state === 'suspended') {
+      ctx.resume();
+     }
+    } catch (e) {}
+   }
+
+   function toggle() {
+    enabled = !enabled;
+    if (enabled) init();
+    const onIcon = document.getElementById('soundOnIcon');
+    const offIcon = document.getElementById('soundOffIcon');
+    if (onIcon) onIcon.classList.toggle('hidden', !enabled);
+    if (offIcon) offIcon.classList.toggle('hidden', enabled);
+    if (enabled) playChime();
+    return enabled;
+   }
+
+   function playDrum() {
+    if (!enabled || !ctx) return;
+    try {
+     const now = ctx.currentTime;
+     const osc = ctx.createOscillator();
+     const gain = ctx.createGain();
+     osc.type = 'sine';
+     osc.frequency.setValueAtTime(108, now);
+     osc.frequency.exponentialRampToValueAtTime(42, now + 0.34);
+     gain.gain.setValueAtTime(0.18, now);
+     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+     osc.connect(gain);
+     gain.connect(ctx.destination);
+     osc.start(now);
+     osc.stop(now + 0.44);
+    } catch (e) {}
+   }
+
+   function playChime() {
+    if (!enabled || !ctx) return;
+    try {
+     const now = ctx.currentTime;
+     [392, 587.33, 1174.66].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.055 / (i + 1), now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35 - i * 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 1.4);
+     });
+    } catch (e) {}
+   }
+
+   function playSlash() {
+    if (!enabled || !ctx) return;
+    try {
+     const now = ctx.currentTime;
+     const bufferSize = Math.floor(ctx.sampleRate * 0.26);
+     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+     const data = buffer.getChannelData(0);
+     for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.34));
+     }
+     const noise = ctx.createBufferSource();
+     noise.buffer = buffer;
+
+     const filter = ctx.createBiquadFilter();
+     filter.type = 'bandpass';
+     filter.frequency.setValueAtTime(1250, now);
+     filter.frequency.exponentialRampToValueAtTime(3800, now + 0.22);
+     filter.Q.value = 3.2;
+
+     const gain = ctx.createGain();
+     gain.gain.setValueAtTime(0.16, now);
+     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+
+     noise.connect(filter);
+     filter.connect(gain);
+     gain.connect(ctx.destination);
+     noise.start(now);
+    } catch (e) {}
+   }
+
+   function playSeal() {
+    if (!enabled || !ctx) return;
+    try {
+     const now = ctx.currentTime;
+     const osc = ctx.createOscillator();
+     const gain = ctx.createGain();
+     osc.type = 'triangle';
+     osc.frequency.setValueAtTime(820, now);
+     osc.frequency.exponentialRampToValueAtTime(210, now + 0.11);
+     gain.gain.setValueAtTime(0.13, now);
+     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+     osc.connect(gain);
+     gain.connect(ctx.destination);
+     osc.start(now);
+     osc.stop(now + 0.14);
+    } catch (e) {}
+   }
+
+   return { toggle, playDrum, playChime, playSlash, playSeal };
+  })();
+
+    const CanvasEngine = (() => {
+   const canvas = document.getElementById('bgCanvas');
+   const ctx = canvas ? canvas.getContext('2d') : null;
+   const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+   let w = 0, h = 0, dpr = 1;
+   let activeScene = 0;
+   let time = 0;
+   let rafId = null;
+
+   const motes = [];
+   const MOTE_COUNT = 68;
+   const sparks = [];
+   const ripples = [];
+   const gridNodes = [];
+
+   function isReducedMotion() {
+    return !!(reducedMotionQuery && reducedMotionQuery.matches);
+   }
+
+   function resize() {
+    if (!canvas || !ctx) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    initMotes();
+    initGridNodes();
+    if (isReducedMotion()) drawFrame(true);
+   }
+
+   function initMotes() {
+    motes.length = 0;
+    const count = isReducedMotion() ? 22 : MOTE_COUNT;
+    for (let i = 0; i < count; i++) {
+     const angle = Math.random() * Math.PI * 2;
+     const radius = 60 + Math.random() * Math.max(w, h) * 0.58;
+     motes.push({
+      x: w * 0.5 + Math.cos(angle) * radius,
+      y: h * 0.5 + Math.sin(angle) * radius,
+      angle,
+      radius,
+      inwardSpeed: 0.18 + Math.random() * 0.42,
+      orbitSpeed: (Math.random() - 0.5) * 0.0022,
+      size: 1.0 + Math.random() * 2.1,
+      alpha: 0.16 + Math.random() * 0.52,
+      phase: Math.random() * Math.PI * 2
+     });
+    }
+   }
+
+   function initGridNodes() {
+    gridNodes.length = 0;
+    const count = Math.min(24, Math.floor((w * h) / 45000) + 10);
+    for (let i = 0; i < count; i++) {
+     gridNodes.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: (Math.random() - 0.5) * 0.22,
+      inner: i % 2 === 0
+     });
+    }
+   }
+
+   function triggerSparks(cx, cy, color = '#D94A38', count = 24) {
+    if (isReducedMotion()) return;
+    for (let i = 0; i < count; i++) {
+     const angle = Math.random() * Math.PI * 2;
+     const speed = 1.4 + Math.random() * 4.8;
+     sparks.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      decay: 0.018 + Math.random() * 0.02,
+      size: 1.2 + Math.random() * 2.1,
+      color
+     });
+    }
+   }
+
+   function triggerRipple(cx, cy, color = 'rgba(217, 74, 56, ') {
+    if (isReducedMotion()) return;
+    ripples.push({ x: cx, y: cy, r: 12, alpha: 0.52, color });
+   }
+
+   function setScene(idx) {
+    activeScene = idx;
+    if (idx === 6 && !isReducedMotion()) {
+     triggerRipple(w * 0.5, h * 0.5, 'rgba(217, 74, 56, ');
+    }
+    if (isReducedMotion()) drawFrame(true);
+   }
+
+   function drawNestedPortal(cx, cy, maxW, maxH, layers, strokeColor, breathe) {
+    ctx.save();
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i < layers; i++) {
+     const ratio = 0.34 + i * 0.16 + breathe * (i % 2 === 0 ? 0.012 : -0.012);
+     const pw = maxW * ratio;
+     const ph = maxH * ratio;
+     const left = cx - pw / 2;
+     const top = cy - ph / 2;
+     ctx.beginPath();
+     // Architectural 冂 portal open at bottom
+     ctx.moveTo(left, top + ph);
+     ctx.lineTo(left, top);
+     ctx.lineTo(left + pw, top);
+     ctx.lineTo(left + pw, top + ph);
+     ctx.stroke();
+    }
+    ctx.restore();
+   }
+
+   function drawFrame(staticOnly = false) {
+    if (!ctx) return;
+    try {
+     if (!staticOnly) time += 0.011;
+     ctx.fillStyle = '#0B0C0E';
+     ctx.fillRect(0, 0, w, h);
+
+     // Ambient Core Glow per Scene
+     const grad = ctx.createRadialGradient(w * 0.5, h * 0.46, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+     if (activeScene === 4 || activeScene === 5 || activeScene === 6) {
+      grad.addColorStop(0, 'rgba(166, 43, 31, 0.14)');
+      grad.addColorStop(1, 'rgba(11, 12, 14, 0)');
+     } else if (activeScene === 3) {
+      grad.addColorStop(0, 'rgba(90, 125, 124, 0.13)');
+      grad.addColorStop(1, 'rgba(11, 12, 14, 0)');
+     } else {
+      grad.addColorStop(0, 'rgba(212, 175, 55, 0.095)');
+      grad.addColorStop(1, 'rgba(11, 12, 14, 0)');
+     }
+     ctx.fillStyle = grad;
+     ctx.fillRect(0, 0, w, h);
+
+     const cx = w * 0.5;
+     const cy = h * 0.5;
+     const minDim = Math.min(w, h);
+
+     // Scene-Specific Architectural & Symbolic Motifs for 「内」
+     if (activeScene === 0) {
+      // Hangu Pass gate portals (距关毋内)
+      drawNestedPortal(cx, cy, minDim * 0.92, minDim * 0.84, 3, 'rgba(212, 175, 55, 0.11)', Math.sin(time));
+     } else if (activeScene === 1) {
+      // Origin: Concentric compass + 冂 frame
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.13)';
+      ctx.lineWidth = 1;
+      ctx.rotate(time * 0.12);
+      ctx.beginPath();
+      ctx.arc(0, 0, minDim * 0.36, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([5, 11]);
+      ctx.rotate(-time * 0.22);
+      ctx.beginPath();
+      ctx.arc(0, 0, minDim * 0.44, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      drawNestedPortal(cx, cy, minDim * 0.72, minDim * 0.68, 2, 'rgba(232, 201, 111, 0.12)', Math.cos(time * 0.8));
+     } else if (activeScene === 2) {
+      // Spatial Interior: Nested rectangular courtyards (宇内 / 四海之内)
+      drawNestedPortal(cx, cy, w * 0.82, h * 0.78, 4, 'rgba(232, 201, 111, 0.09)', Math.sin(time * 0.7));
+     } else if (activeScene === 3) {
+      // Inner Mind: Calm concentric ripples converging inward (内省不疚)
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+       const phase = ((time * 0.25 + i * 0.25) % 1);
+       const r = (1 - phase) * minDim * 0.48 + 26;
+       ctx.strokeStyle = `rgba(156, 194, 193, ${phase * (1 - phase) * 0.36})`;
+       ctx.lineWidth = 1.1;
+       ctx.beginPath();
+       ctx.arc(cx, cy, r, 0, Math.PI * 2);
+       ctx.stroke();
+      }
+      ctx.restore();
+     } else if (activeScene === 4) {
+      // Imperial Palace Colonnade (宫廷 / 朝廷)
+      ctx.save();
+      const cols = Math.min(10, Math.floor(w / 110));
+      const gap = w / (cols + 1);
+      for (let i = 1; i <= cols; i++) {
+       const x = i * gap;
+       const distNorm = Math.abs(x - cx) / (w * 0.5);
+       const alpha = 0.06 + (1 - distNorm) * 0.08;
+       ctx.strokeStyle = `rgba(217, 74, 56, ${alpha})`;
+       ctx.lineWidth = 1.4;
+       ctx.beginPath();
+       ctx.moveTo(x, h * 0.14);
+       ctx.lineTo(x, h * 0.88);
+       ctx.stroke();
+      }
+      ctx.restore();
+     } else if (activeScene === 5) {
+      // Domestic vs Foreign Equilibrium Constellation (内立法度 · 外连衡)
+      ctx.save();
+      const innerR = minDim * 0.30;
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.15)';
+      ctx.setLineDash([4, 8]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let i = 0; i < gridNodes.length; i++) {
+       const n = gridNodes[i];
+       if (!staticOnly) {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+       }
+       const inside = Math.hypot(n.x - cx, n.y - cy) < innerR;
+       ctx.fillStyle = inside ? 'rgba(217, 74, 56, 0.45)' : 'rgba(212, 175, 55, 0.28)';
+       ctx.beginPath();
+       ctx.arc(n.x, n.y, inside ? 2.1 : 1.5, 0, Math.PI * 2);
+       ctx.fill();
+
+       for (let j = i + 1; j < gridNodes.length; j++) {
+        const m = gridNodes[j];
+        const d = Math.hypot(n.x - m.x, n.y - m.y);
+        if (d < 155) {
+         ctx.strokeStyle = inside
+          ? `rgba(217, 74, 56, ${(1 - d / 155) * 0.15})`
+          : `rgba(212, 175, 55, ${(1 - d / 155) * 0.11})`;
+         ctx.lineWidth = 0.8;
+         ctx.beginPath();
+         ctx.moveTo(n.x, n.y);
+         ctx.lineTo(m.x, m.y);
+         ctx.stroke();
+        }
+       }
+      }
+      ctx.restore();
+     } else if (activeScene === 6) {
+      // Opening Gate Threshold for 通“纳” (接纳放入)
+      ctx.save();
+      const openShift = Math.sin(time * 0.9) * 14 + 34;
+      const gateH = minDim * 0.56;
+      ctx.strokeStyle = 'rgba(217, 74, 56, 0.24)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx - openShift, cy - gateH * 0.5);
+      ctx.lineTo(cx - openShift, cy + gateH * 0.5);
+      ctx.moveTo(cx + openShift, cy - gateH * 0.5);
+      ctx.lineTo(cx + openShift, cy + gateH * 0.5);
+      ctx.stroke();
+      ctx.restore();
+     }
+
+     // Inward-Flowing Golden / Cinnabar Dust Motes (本义：自外而入)
+     const warmCinnabar = activeScene === 4 || activeScene === 6;
+     const coolMind = activeScene === 3;
+     const maxRadius = Math.max(w, h) * 0.62;
+
+     for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      if (!staticOnly) {
+       const pull = activeScene === 6 ? 1.85 : 1.0;
+       m.radius -= m.inwardSpeed * pull;
+       m.angle += m.orbitSpeed;
+       if (m.radius < 22) {
+        m.radius = maxRadius * (0.75 + Math.random() * 0.35);
+        m.angle = Math.random() * Math.PI * 2;
+       }
+       m.x = cx + Math.cos(m.angle) * m.radius;
+       m.y = cy + Math.sin(m.angle) * m.radius;
+      }
+
+      const edgeFade = Math.min(1, m.radius / 110);
+      const flicker = staticOnly ? 0.75 : (0.62 + Math.sin(time * 2.6 + m.phase) * 0.38);
+      const a = m.alpha * flicker * edgeFade;
+
+      if (warmCinnabar) {
+       ctx.fillStyle = `rgba(235, 96, 68, ${a * 0.85})`;
+      } else if (coolMind) {
+       ctx.fillStyle = `rgba(156, 194, 193, ${a * 0.72})`;
+      } else {
+       ctx.fillStyle = `rgba(212, 175, 55, ${a * 0.62})`;
+      }
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+      ctx.fill();
+     }
+
+     // Transient Sparks
+     for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.05;
+      s.life -= s.decay;
+      if (s.life <= 0) {
+       sparks.splice(i, 1);
+       continue;
+      }
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = s.life;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+     }
+
+     // Transient Seal Ripples
+     for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 3.4;
+      rp.alpha *= 0.955;
+      if (rp.alpha < 0.012) {
+       ripples.splice(i, 1);
+       continue;
+      }
+      ctx.strokeStyle = `${rp.color}${rp.alpha})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+     }
+    } catch (e) {}
+   }
+
+   function loop() {
+    if (isReducedMotion()) {
+     drawFrame(true);
+     rafId = null;
+     return;
+    }
+    drawFrame(false);
+    rafId = requestAnimationFrame(loop);
+   }
+
+   function start() {
+    resize();
+    window.addEventListener('resize', resize);
+    if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+     reducedMotionQuery.addEventListener('change', () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      initMotes();
+      loop();
+     });
+    }
+    loop();
+   }
+
+   return { start, setScene, triggerSparks, triggerRipple };
+  })();
+
+    const EtymologyController = (() => {
+   const SCRIPTS = {
+    oracle: {
+     caption: '甲骨文 · 从冂从入（自外步入屋室）',
+     markup: `
+      <path class="svg-stroke-anim drawn" d="M 42 178 L 42 46 L 138 46 L 138 178" fill="none" stroke="url(#bronzeGradNei)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="svg-stroke-anim drawn" d="M 32 178 L 52 178 M 128 178 L 148 178" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="2" stroke-linecap="round"/>
+      <path class="svg-stroke-anim drawn" d="M 90 68 L 62 152 M 85 82 L 118 152" fill="none" stroke="url(#cinnabarGradNei)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="svg-stroke-anim drawn" d="M 90 22 L 90 54 M 82 46 L 90 56 L 98 46" fill="none" stroke="rgba(232,201,111,0.55)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+     `
+    },
+    bronze: {
+     caption: '金文 · 从宀从入（屋顶更显，入室之意益明）',
+     markup: `
+      <path class="svg-stroke-anim drawn" d="M 90 28 L 90 48 M 36 74 L 36 52 L 144 52 L 144 74" fill="none" stroke="url(#bronzeGradNei)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="svg-stroke-anim drawn" d="M 46 74 L 46 172 M 134 74 L 134 172" fill="none" stroke="rgba(212,175,55,0.45)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 6"/>
+      <path class="svg-stroke-anim drawn" d="M 90 76 C 84 108, 72 138, 56 164 M 86 92 C 98 118, 110 142, 126 164" fill="none" stroke="url(#cinnabarGradNei)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+     `
+    },
+    seal: {
+     caption: '小篆 · 线条圆转规整，承启隶楷「内」形',
+     markup: `
+      <path class="svg-stroke-anim drawn" d="M 44 178 L 44 68 C 44 44, 62 36, 90 36 C 118 36, 136 44, 136 68 L 136 178" fill="none" stroke="url(#bronzeGradNei)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="svg-stroke-anim drawn" d="M 90 36 L 90 92 C 90 124, 76 146, 58 164 M 90 92 C 90 124, 104 146, 122 164" fill="none" stroke="url(#cinnabarGradNei)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+     `
+    }
+   };
+
+   function init() {
+    const tabs = Array.from(document.querySelectorAll('.script-tab'));
+    const layer = document.getElementById('scriptLayer');
+    const caption = document.getElementById('scriptCaption');
+    if (!tabs.length || !layer) return;
+
+    tabs.forEach(tab => {
+     tab.addEventListener('click', () => {
+      const key = tab.dataset.script;
+      const cfg = SCRIPTS[key];
+      if (!cfg) return;
+      tabs.forEach(t => {
+       const active = t === tab;
+       t.classList.toggle('active', active);
+       t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      layer.innerHTML = cfg.markup;
+      if (caption) caption.textContent = cfg.caption;
+      AudioEngine.playSeal();
+     });
+    });
+   }
+
+   return { init };
+  })();
+
+    const GlossEngine = (() => {
+   const STAR_KEY = 'nei_theater_stars_v1';
+   const VIEW_KEY = 'nei_theater_views_v1';
+
+   let starred = new Set();
+   let viewed = new Set();
+   let currentFilter = '全部';
+   let searchQuery = '';
+   let maskMode = false;
+   let activeWordEl = null;
+   let activePopWord = null;
+
+   function loadState() {
+    try {
+     const s = JSON.parse(localStorage.getItem(STAR_KEY) || '[]');
+     const v = JSON.parse(localStorage.getItem(VIEW_KEY) || '[]');
+     if (Array.isArray(s)) starred = new Set(s.filter(w => !!GLOSS_MAP[w]));
+     if (Array.isArray(v)) viewed = new Set(v.filter(w => !!GLOSS_MAP[w]));
+    } catch (e) {}
+   }
+
+   function saveState() {
+    try {
+     localStorage.setItem(STAR_KEY, JSON.stringify([...starred]));
+     localStorage.setItem(VIEW_KEY, JSON.stringify([...viewed]));
+    } catch (e) {}
+   }
+
+   function updateProgressUI() {
+    const badge = document.getElementById('glossaryCountBadge');
+    const prog = document.getElementById('glossaryProgressText');
+    if (badge) badge.textContent = String(GLOSS_DICT.length);
+    if (prog) prog.textContent = `已查阅 ${viewed.size} / ${GLOSS_DICT.length} · 已收藏 ${starred.size}`;
+   }
+
+   function toggleStar(word) {
+    if (!GLOSS_MAP[word]) return;
+    if (starred.has(word)) starred.delete(word);
+    else starred.add(word);
+    saveState();
+    updateProgressUI();
+    updatePopStar();
+    if (isModalOpen()) renderGlossaryList();
+    AudioEngine.playSeal();
+   }
+
+   function updatePopStar() {
+    const btn = document.getElementById('popStarBtn');
+    if (!btn || !activePopWord) return;
+    const isStar = starred.has(activePopWord);
+    btn.textContent = isStar ? '★' : '☆';
+    btn.className = isStar
+     ? 'text-sm leading-none px-1 text-[#E8C96F] drop-shadow-[0_0_6px_rgba(232,201,111,0.6)] transition-colors'
+     : 'text-sm leading-none px-1 text-[#787368] hover:text-[#E8C96F] transition-colors';
+   }
+
+   function hidePopover() {
+    if (activeWordEl) {
+     activeWordEl.classList.remove('active-gloss');
+     activeWordEl = null;
+    }
+    activePopWord = null;
+    const pop = document.getElementById('glossPopover');
+    if (pop) {
+     pop.classList.remove('visible');
+     pop.setAttribute('aria-hidden', 'true');
+    }
+   }
+
+   function showPopover(el) {
+    const pop = document.getElementById('glossPopover');
+    const arrow = document.getElementById('glossArrow');
+    if (!pop || !el) return;
+    const word = el.dataset.gloss;
+    const entry = GLOSS_MAP[word];
+    if (!entry) return;
+
+    if (activeWordEl === el && pop.classList.contains('visible')) {
+     hidePopover();
+     return;
+    }
+
+    if (activeWordEl) activeWordEl.classList.remove('active-gloss');
+    activeWordEl = el;
+    activePopWord = word;
+    activeWordEl.classList.add('active-gloss');
+
+    if (!viewed.has(word)) {
+     viewed.add(word);
+     saveState();
+     updateProgressUI();
+    }
+    AudioEngine.playSeal();
+
+    const popWord = document.getElementById('popWord');
+    const popPinyin = document.getElementById('popPinyin');
+    const popTag = document.getElementById('popTag');
+    const popMeaning = document.getElementById('popMeaning');
+    if (popWord) popWord.textContent = entry.word;
+    if (popPinyin) popPinyin.textContent = `[${entry.pinyin}]`;
+    if (popTag) popTag.textContent = entry.tag;
+    if (popMeaning) popMeaning.textContent = entry.meaning;
+    updatePopStar();
+
+    pop.classList.remove('flipped');
+    pop.classList.add('visible');
+    pop.setAttribute('aria-hidden', 'false');
+
+    const rect = el.getBoundingClientRect();
+    const pr = pop.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const pad = 12;
+
+    let left = rect.left + rect.width / 2 - pr.width / 2;
+    left = Math.max(pad, Math.min(left, vw - pr.width - pad));
+
+    let top = rect.top - pr.height - 10;
+    if (top < 68) {
+     top = rect.bottom + 10;
+     pop.classList.add('flipped');
+    }
+
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+    if (arrow) {
+     const arrowX = Math.max(14, Math.min(rect.left + rect.width / 2 - left - 5, pr.width - 24));
+     arrow.style.left = `${arrowX}px`;
+    }
+   }
+
+   function renderGlossaryList() {
+    const listEl = document.getElementById('glossaryList');
+    if (!listEl) return;
+    const q = searchQuery.trim().toLowerCase();
+
+    const filtered = GLOSS_DICT.filter(it => {
+     if (currentFilter === '★ 收藏' && !starred.has(it.word)) return false;
+     if (currentFilter !== '全部' && currentFilter !== '★ 收藏' && it.tag !== currentFilter) return false;
+     if (q && !`${it.word} ${it.pinyin} ${it.meaning} ${it.quote} ${it.tag}`.toLowerCase().includes(q)) return false;
+     return true;
+    });
+
+    if (!filtered.length) {
+     listEl.innerHTML = '<div class="col-span-full text-center py-12 text-xs sm:text-sm text-[#8C887D]">未找到匹配的古义词条</div>';
+     return;
+    }
+
+    listEl.innerHTML = filtered.map(it => {
+     const isStar = starred.has(it.word);
+     const isViewed = viewed.has(it.word);
+     return `
+      <article class="glossary-card rounded-xl p-4 border border-[#D4AF37]/20 bg-[#141519]/82 hover:border-[#D4AF37]/50 transition-all flex flex-col justify-between gap-2.5">
+       <div>
+        <div class="flex items-center justify-between gap-2">
+         <div class="flex items-baseline gap-1.5 min-w-0">
+          <span class="text-base sm:text-lg font-bold text-[#E8C96F]">${it.word}</span>
+          <span class="font-mono-meta text-[11px] text-[#B8AFA0]">[${it.pinyin}]</span>
+          ${isViewed ? '<span class="w-1.5 h-1.5 rounded-full bg-[#5A7D7C] shrink-0" title="已查阅"></span>' : ''}
+         </div>
+         <div class="flex items-center gap-1.5 shrink-0">
+          <span class="font-mono-meta text-[10px] px-2 py-0.5 rounded-full bg-[#D4AF37]/10 text-[#E8C96F] border border-[#D4AF37]/30">${it.tag}</span>
+          <button type="button" class="glossary-star text-base leading-none px-1 ${isStar ? 'text-[#E8C96F]' : 'text-[#6D685E] hover:text-[#E8C96F]'}" data-star="${it.word}" title="收藏">${isStar ? '★' : '☆'}</button>
+         </div>
+        </div>
+        <p class="glossary-meaning mt-2 text-xs sm:text-[13px] text-[#EAE3D2] leading-relaxed cursor-pointer">${it.meaning}</p>
+       </div>
+       <div class="pt-2.5 border-t border-[#D4AF37]/12 flex items-end justify-between gap-2">
+        <span class="text-[11px] text-[#8C887D] leading-snug">${it.quote}</span>
+        <button type="button" class="locate-btn shrink-0 px-2.5 py-1 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 hover:bg-[#D4AF37]/25 text-[11px] text-[#E8C96F] transition-all" data-locate="${it.word}">定位原文 →</button>
+       </div>
+      </article>
+     `;
+    }).join('');
+   }
+
+   function isModalOpen() {
+    const m = document.getElementById('glossaryModal');
+    return !!(m && !m.classList.contains('hidden'));
+   }
+
+   function openModal() {
+    const m = document.getElementById('glossaryModal');
+    if (!m) return;
+    hidePopover();
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+    renderGlossaryList();
+   }
+
+   function closeModal() {
+    const m = document.getElementById('glossaryModal');
+    if (!m) return;
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+   }
+
+   function init() {
+    loadState();
+    updateProgressUI();
+
+    const modal = document.getElementById('glossaryModal');
+    const openBtn = document.getElementById('glossaryBtn');
+    const closeBtn = document.getElementById('closeGlossaryBtn');
+    const searchInput = document.getElementById('glossarySearch');
+    const filterWrap = document.getElementById('glossaryFilters');
+    const maskBtn = document.getElementById('maskToggleBtn');
+    const maskDot = document.getElementById('maskDot');
+    const listEl = document.getElementById('glossaryList');
+    const popStarBtn = document.getElementById('popStarBtn');
+
+    if (openBtn) openBtn.addEventListener('click', openModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    if (popStarBtn) {
+     popStarBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (activePopWord) toggleStar(activePopWord);
+     });
+    }
+
+    if (searchInput) {
+     searchInput.addEventListener('input', e => {
+      searchQuery = e.target.value || '';
+      renderGlossaryList();
+     });
+    }
+
+    if (filterWrap) {
+     filterWrap.addEventListener('click', e => {
+      const chip = e.target.closest('.filter-chip');
+      if (!chip) return;
+      currentFilter = chip.dataset.filter || '全部';
+      filterWrap.querySelectorAll('.filter-chip').forEach(c => {
+       const active = c === chip;
+       c.className = active
+        ? 'filter-chip px-3 py-1 rounded-full text-xs border border-[#E8C96F] bg-[#D4AF37]/20 text-[#E8C96F] shrink-0 transition-all'
+        : 'filter-chip px-3 py-1 rounded-full text-xs border border-[#D4AF37]/25 bg-[#141519]/80 text-[#A39B8B] hover:border-[#E8C96F] shrink-0 transition-all';
+      });
+      renderGlossaryList();
+     });
+    }
+
+    if (maskBtn && listEl) {
+     maskBtn.addEventListener('click', () => {
+      maskMode = !maskMode;
+      listEl.classList.toggle('mask-mode', maskMode);
+      maskBtn.classList.toggle('border-[#E8C96F]', maskMode);
+      maskBtn.classList.toggle('bg-[#D4AF37]/15', maskMode);
+      maskBtn.classList.toggle('text-[#E8C96F]', maskMode);
+      if (maskDot) {
+       maskDot.className = maskMode
+        ? 'w-1.5 h-1.5 rounded-full bg-[#E8C96F] shadow-[0_0_6px_#E8C96F]'
+        : 'w-1.5 h-1.5 rounded-full bg-[#D4AF37]/45';
+      }
+      listEl.querySelectorAll('.glossary-card.peeked').forEach(c => c.classList.remove('peeked'));
+     });
+    }
+
+    if (listEl) {
+     listEl.addEventListener('click', e => {
+      const starBtn = e.target.closest('.glossary-star');
+      if (starBtn) {
+       toggleStar(starBtn.dataset.star);
+       return;
+      }
+      const locBtn = e.target.closest('.locate-btn');
+      if (locBtn) {
+       const entry = GLOSS_MAP[locBtn.dataset.locate];
+       if (!entry) return;
+       closeModal();
+       SceneController.goTo(entry.scene);
+       if (entry.scene === 7 && typeof entry.quizIdx === 'number') {
+        QuizController.jumpTo(entry.quizIdx);
+       }
+       setTimeout(() => {
+        const sc = document.querySelector(`.scene[data-scene="${entry.scene}"]`);
+        const target = sc && sc.querySelector(`.gloss-word[data-gloss="${entry.word}"]`);
+        if (target) {
+         target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+         target.classList.remove('pulse-locate');
+         void target.offsetWidth;
+         target.classList.add('pulse-locate');
+         setTimeout(() => target.classList.remove('pulse-locate'), 2400);
+        }
+       }, 380);
+       return;
+      }
+      const card = e.target.closest('.glossary-card');
+      if (card && maskMode) {
+       card.classList.toggle('peeked');
+      }
+     });
+    }
+
+    // Global delegation for inline gloss words
+    document.addEventListener('click', e => {
+     const g = e.target.closest('.gloss-word');
+     if (g) {
+      e.stopPropagation();
+      showPopover(g);
+      return;
+     }
+     if (!e.target.closest('#glossPopover')) {
+      hidePopover();
+     }
+    });
+    window.addEventListener('resize', hidePopover);
+   }
+
+   return {
+    init,
+    hidePopover,
+    openModal,
+    closeModal,
+    isModalOpen,
+    toggleModal: () => (isModalOpen() ? closeModal() : openModal())
+   };
+  })();
+
+    const SceneController = (() => {
+   const scenes = Array.from(document.querySelectorAll('.scene'));
+   const total = scenes.length;
+   let current = 0;
+   let autoPlay = false;
+   let autoTimer = null;
+   let progressRaf = null;
+   let autoStartTime = 0;
+   const AUTO_DURATION = 7200;
+
+   const dotsContainer = document.getElementById('sceneDots');
+   const prevBtn = document.getElementById('prevBtn');
+   const nextBtn = document.getElementById('nextBtn');
+   const progressBar = document.getElementById('progressBar');
+   const autoPlayBtn = document.getElementById('autoPlayBtn');
+   const autoPlayDot = document.getElementById('autoPlayDot');
+   const autoPlayLabel = document.getElementById('autoPlayLabel');
+   const mapModal = document.getElementById('mapModal');
+
+   function anyModalOpen() {
+    const mapOpen = !!(mapModal && !mapModal.classList.contains('hidden'));
+    return mapOpen || GlossEngine.isModalOpen();
+   }
+
+   if (dotsContainer) {
+    scenes.forEach((_, idx) => {
+     const btn = document.createElement('button');
+     btn.type = 'button';
+     btn.className = 'w-2 h-2 rounded-full transition-all duration-300 bg-[#D4AF37]/25 hover:bg-[#D4AF37]/70';
+     btn.setAttribute('aria-label', `前往第 ${idx + 1} 幕`);
+     btn.addEventListener('click', () => goTo(idx));
+     dotsContainer.appendChild(btn);
+    });
+   }
+   const dots = dotsContainer ? Array.from(dotsContainer.children) : [];
+
+   // Scene 0 Trap Shatter Animation
+   let trapTimer = null;
+   function triggerTrapShatter() {
+    const container = document.getElementById('trapContainer');
+    const punchline = document.getElementById('trapPunchline');
+    if (container && !container.classList.contains('trap-shattered')) {
+     container.classList.add('trap-shattered');
+     if (punchline) punchline.classList.remove('opacity-0', 'translate-y-2');
+     AudioEngine.playSlash();
+     CanvasEngine.triggerSparks(window.innerWidth * 0.5, window.innerHeight * 0.62, '#D94A38', 24);
+    }
+   }
+
+   function resetTrap() {
+    clearTimeout(trapTimer);
+    const container = document.getElementById('trapContainer');
+    const punchline = document.getElementById('trapPunchline');
+    if (container) container.classList.remove('trap-shattered');
+    if (punchline) punchline.classList.add('opacity-0', 'translate-y-2');
+    trapTimer = setTimeout(triggerTrapShatter, 1650);
+   }
+
+   const trapEl = document.getElementById('trapContainer');
+   if (trapEl) trapEl.addEventListener('click', triggerTrapShatter);
+
+   function goTo(index) {
+    if (index < 0 || index >= total) return;
+    GlossEngine.hidePopover();
+    scenes[current].classList.remove('active');
+    current = index;
+    scenes[current].classList.add('active');
+    scenes[current].scrollTop = 0;
+    CanvasEngine.setScene(current);
+
+    dots.forEach((d, i) => {
+     if (i === current) {
+      d.className = 'w-6 h-2 rounded-full transition-all duration-300 bg-[#E8C96F] shadow-[0_0_8px_rgba(232,201,111,0.6)]';
+     } else {
+      d.className = 'w-2 h-2 rounded-full transition-all duration-300 bg-[#D4AF37]/25 hover:bg-[#D4AF37]/70';
+     }
+    });
+    if (prevBtn) prevBtn.disabled = current === 0;
+    if (nextBtn) nextBtn.disabled = current === total - 1;
+
+    if (current === 0) {
+     resetTrap();
+    } else if (current === 6) {
+     AudioEngine.playSlash();
+    } else {
+     AudioEngine.playDrum();
+    }
+
+    if (current === total - 1 && autoPlay) {
+     setAutoPlay(false);
+    } else if (autoPlay) {
+     startAutoProgress();
+    } else if (progressBar) {
+     progressBar.style.width = `${((current + 1) / total) * 100}%`;
+    }
+   }
+
+   function startAutoProgress() {
+    clearTimeout(autoTimer);
+    cancelAnimationFrame(progressRaf);
+    autoStartTime = performance.now();
+
+    function tick(now) {
+     if (!autoPlay) return;
+     const elapsed = now - autoStartTime;
+     const ratio = Math.min(elapsed / AUTO_DURATION, 1);
+     if (progressBar) progressBar.style.width = `${ratio * 100}%`;
+     if (ratio < 1) {
+      progressRaf = requestAnimationFrame(tick);
+     }
+    }
+    progressRaf = requestAnimationFrame(tick);
+
+    autoTimer = setTimeout(() => {
+     if (autoPlay && current < total - 1) {
+      goTo(current + 1);
+     } else {
+      setAutoPlay(false);
+     }
+    }, AUTO_DURATION);
+   }
+
+   function setAutoPlay(state) {
+    autoPlay = state;
+    clearTimeout(autoTimer);
+    cancelAnimationFrame(progressRaf);
+
+    if (autoPlay) {
+     if (current === total - 1) goTo(0);
+     if (autoPlayDot) autoPlayDot.className = 'w-1.5 h-1.5 rounded-full bg-[#D94A38] animate-pulse';
+     if (autoPlayLabel) autoPlayLabel.textContent = '放映中';
+     startAutoProgress();
+    } else {
+     if (autoPlayDot) autoPlayDot.className = 'w-1.5 h-1.5 rounded-full bg-[#D4AF37]/50';
+     if (autoPlayLabel) autoPlayLabel.textContent = '自动放映';
+     if (progressBar) progressBar.style.width = `${((current + 1) / total) * 100}%`;
+    }
+   }
+
+   // Global Translation Toggle (Shortcut T)
+   function toggleTranslation() {
+    const on = document.body.classList.toggle('show-trans');
+    const btn = document.getElementById('transToggleBtn');
+    const dot = document.getElementById('transToggleDot');
+    if (btn) {
+     btn.className = on
+      ? 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D4AF37]/75 bg-[#D4AF37]/15 hover:border-[#E8C96F] text-[11px] sm:text-xs text-[#E8C96F] transition-all'
+      : 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D4AF37]/25 bg-[#141519]/78 hover:border-[#D4AF37]/80 text-[11px] sm:text-xs text-[#EAE3D2] transition-all';
+    }
+    if (dot) {
+     dot.className = on
+      ? 'w-1.5 h-1.5 rounded-full bg-[#E8C96F] shadow-[0_0_6px_#E8C96F]'
+      : 'w-1.5 h-1.5 rounded-full bg-[#D4AF37]/45';
+    }
+    AudioEngine.playSeal();
+   }
+
+   if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1));
+   if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1));
+   if (autoPlayBtn) autoPlayBtn.addEventListener('click', () => setAutoPlay(!autoPlay));
+
+   const transBtn = document.getElementById('transToggleBtn');
+   if (transBtn) transBtn.addEventListener('click', toggleTranslation);
+
+   // Pure View Mode (Shortcut H)
+   function togglePureView() {
+    document.body.classList.toggle('pure-view');
+   }
+   const pureBtn = document.getElementById('pureViewBtn');
+   const restoreBtn = document.getElementById('restoreHudBtn');
+   if (pureBtn) pureBtn.addEventListener('click', togglePureView);
+   if (restoreBtn) restoreBtn.addEventListener('click', togglePureView);
+
+   const soundBtn = document.getElementById('soundBtn');
+   if (soundBtn) soundBtn.addEventListener('click', () => AudioEngine.toggle());
+
+   // Semantic Map Modal
+   const mapBtn = document.getElementById('mapBtn');
+   const closeMapBtn = document.getElementById('closeMapBtn');
+   if (mapBtn && mapModal) {
+    mapBtn.addEventListener('click', () => {
+     GlossEngine.hidePopover();
+     GlossEngine.closeModal();
+     mapModal.classList.remove('hidden');
+     mapModal.classList.add('flex');
+    });
+   }
+   if (closeMapBtn && mapModal) {
+    closeMapBtn.addEventListener('click', () => {
+     mapModal.classList.add('hidden');
+     mapModal.classList.remove('flex');
+    });
+   }
+   if (mapModal) {
+    mapModal.addEventListener('click', (e) => {
+     if (e.target === mapModal) {
+      mapModal.classList.add('hidden');
+      mapModal.classList.remove('flex');
+     }
+    });
+   }
+   document.querySelectorAll('.map-jump').forEach(node => {
+    node.addEventListener('click', () => {
+     const target = parseInt(node.dataset.target, 10);
+     if (mapModal) {
+      mapModal.classList.add('hidden');
+      mapModal.classList.remove('flex');
+     }
+     if (!Number.isNaN(target)) goTo(target);
+    });
+   });
+
+   // Keyboard Shortcuts
+   window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+     if (e.key === 'Escape') {
+      e.target.blur();
+      GlossEngine.closeModal();
+     }
+     return;
+    }
+    const k = e.key.toLowerCase();
+    if (k === 'escape') {
+     if (mapModal) {
+      mapModal.classList.add('hidden');
+      mapModal.classList.remove('flex');
+     }
+     GlossEngine.closeModal();
+     GlossEngine.hidePopover();
+     return;
+    }
+    if (k === 'g') {
+     if (mapModal) {
+      mapModal.classList.add('hidden');
+      mapModal.classList.remove('flex');
+     }
+     GlossEngine.toggleModal();
+     return;
+    }
+    if (anyModalOpen()) return;
+
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+     goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+     goTo(current - 1);
+    } else if (e.key === ' ') {
+     e.preventDefault();
+     setAutoPlay(!autoPlay);
+    } else if (k === 'h') {
+     togglePureView();
+    } else if (k === 't') {
+     toggleTranslation();
+    }
+   });
+
+   // Touch Swipe Support
+   let touchStartX = 0, touchStartY = 0;
+   window.addEventListener('touchstart', (e) => {
+    if (anyModalOpen() || !e.changedTouches.length) return;
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+   }, { passive: true });
+
+   window.addEventListener('touchend', (e) => {
+    if (anyModalOpen() || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+     if (dx < 0) goTo(current + 1);
+     else goTo(current - 1);
+    }
+   }, { passive: true });
+
+   return { goTo, init: () => goTo(0) };
+  })();
+
+    const QuizController = (() => {
+   const questions = [
+    {
+     sentence: '「海<span class="text-gold-foil font-bold">内</span>存知己，天涯若<span class="gloss-word" data-gloss="比邻">比邻</span>。」',
+     trans: '译：四海<strong class="text-[#E8C96F] font-normal">之内</strong>只要有知心朋友，即使远在天涯也如同近邻一般。',
+     source: '—— 王勃《送杜少府之任蜀州》',
+     answer: '里面/内部',
+     shortLabel: '海内 · 里面',
+     hint: '提示：「海内」即四海之内，指具体疆域与空间范围。',
+     explain: '确义【里面/内部】：方位本义，「海内」指四海之内、天下范围之中。'
+    },
+    {
+     sentence: '「今将军外托服从之名，而<span class="text-gold-foil font-bold">内</span>怀犹豫之计。」',
+     trans: '译：如今将军表面假托服从的名义，而<strong class="text-[#E8C96F] font-normal">内心</strong>却怀着犹豫不决的念头。',
+     source: '—— 司马光《资治通鉴·赤壁之战》',
+     answer: '内心/心里',
+     shortLabel: '内怀 · 内心',
+     hint: '提示：与「外托服从之名」对举，后接心理动词「怀」，指人的心境想法。',
+     explain: '确义【内心/心里】：抽象引申，指内心深处怀着犹豫的盘算。'
+    },
+    {
+     sentence: '「然侍卫之臣不<span class="gloss-word" data-gloss="懈">懈</span>于<span class="text-gold-foil font-bold">内</span>，忠志之士<span class="gloss-word" data-gloss="忘身">忘身</span>于外者。」',
+     trans: '译：然而侍卫大臣在<strong class="text-[#F28B7E] font-normal">宫廷（朝廷）</strong>毫不懈怠，忠诚有志的将士在外面疆场舍生忘死。',
+     source: '—— 诸葛亮《出师表》',
+     answer: '宫廷/朝廷',
+     shortLabel: '于内 · 宫廷',
+     hint: '提示：「侍卫之臣」所处之「内」，与将士征战之「外」相对，是古今异义特指。',
+     explain: '确义【宫廷/朝廷】：古今异义，特指帝王宫廷与朝廷内部。'
+    },
+    {
+     sentence: '「怀王以不知忠臣之分，故<span class="text-gold-foil font-bold">内</span><span class="gloss-word" data-gloss="惑">惑</span>于郑袖，外欺于张仪。」',
+     trans: '译：楚怀王因为不辨忠臣的职分，所以<strong class="text-[#F28B7E] font-normal">在国内（对内）</strong>被郑袖迷惑，在国外被张仪欺骗。',
+     source: '—— 司马迁《史记·屈原列传》',
+     answer: '在国内/对内',
+     shortLabel: '内惑 · 名作状',
+     hint: '提示：「内 + 动词（惑）」与「外 + 动词（欺）」对仗，考虑方位名词作状语。',
+     explain: '确义【在国内/对内】：词类活用（名词作状语），意为在国内（宫内）受郑袖迷惑。'
+    },
+    {
+     sentence: '「距关，<span class="gloss-word" data-gloss="毋">毋</span><span class="text-cinnabar-glow font-bold">内</span>诸侯，秦地可尽<span class="gloss-word" data-gloss="王">王</span>也。」',
+     trans: '译：把守函谷关，不要<strong class="text-[#F28B7E] font-semibold">接纳</strong>诸侯进来，秦国故地就可以全部称王占有了。',
+     source: '—— 司马迁《史记·鸿门宴》',
+     answer: '通“纳”·接纳',
+     shortLabel: '毋内 · 通纳',
+     hint: '提示：「毋 + 内 + 诸侯（宾语）」，作及物动词，读 nà。',
+     explain: '确义【通“纳”·接纳】：高考高频通假字，读 nà，意为纳入、接纳、放入。'
+    }
+   ];
+
+   let qIdx = 0;
+   let locked = false;
+   let firstTryScore = 0;
+   let triedWrongOnCurrent = false;
+   let questionResults = [];
+
+   const card = document.getElementById('quizCard');
+   const summary = document.getElementById('quizSummary');
+   const progressEl = document.getElementById('quizProgress');
+   const scoreBadgeEl = document.getElementById('quizScoreBadge');
+   const sourceEl = document.getElementById('quizSource');
+   const sentenceEl = document.getElementById('quizSentence');
+   const transTextEl = document.getElementById('quizTransText');
+   const quizTransBtn = document.getElementById('quizTransBtn');
+   const feedbackEl = document.getElementById('quizFeedback');
+   const stampEl = document.getElementById('quizStamp');
+   const nextRowEl = document.getElementById('quizNextRow');
+   const nextMetaEl = document.getElementById('quizNextMeta');
+   const nextBtnEl = document.getElementById('quizNextBtn');
+   const summarySealEl = document.getElementById('summarySeal');
+   const summaryScoreLineEl = document.getElementById('summaryScoreLine');
+   const summaryReviewStripEl = document.getElementById('summaryReviewStrip');
+   const optionBtns = Array.from(document.querySelectorAll('#quizOptions .seal-btn'));
+
+   function updateScoreBadge() {
+    if (scoreBadgeEl) {
+     scoreBadgeEl.textContent = `得分 ${firstTryScore} / ${questions.length}`;
+    }
+   }
+
+   function render() {
+    locked = false;
+    triedWrongOnCurrent = false;
+    GlossEngine.hidePopover();
+    const q = questions[qIdx];
+    if (!q || !card) return;
+
+    card.classList.remove('hidden', 'quiz-trans-open');
+    if (summary) {
+     summary.classList.add('hidden');
+     summary.classList.remove('flex');
+    }
+    if (nextRowEl) nextRowEl.classList.add('hidden');
+
+    if (progressEl) progressEl.textContent = `0${qIdx + 1} / 0${questions.length}`;
+    updateScoreBadge();
+    if (sourceEl) sourceEl.textContent = q.source;
+    if (sentenceEl) sentenceEl.innerHTML = q.sentence;
+    if (transTextEl) transTextEl.innerHTML = q.trans;
+    if (feedbackEl) {
+     feedbackEl.textContent = '请择一青铜印鉴，判定句中「内」之确义（每题答案唯一）。';
+     feedbackEl.className = 'mt-4 min-h-[2.5rem] text-xs sm:text-sm tracking-wide leading-relaxed text-[#A39B8B] transition-all';
+    }
+    if (stampEl) stampEl.classList.remove('stamped');
+
+    optionBtns.forEach(btn => {
+     btn.disabled = false;
+     btn.classList.remove('correct', 'wrong');
+    });
+   }
+
+   function showSummary() {
+    if (card) card.classList.add('hidden');
+    if (summary) {
+     summary.classList.remove('hidden');
+     summary.classList.add('flex');
+    }
+    if (summarySealEl) {
+     summarySealEl.textContent = firstTryScore === questions.length ? '通' : (firstTryScore >= 3 ? '明' : '砺');
+    }
+    if (summaryScoreLineEl) {
+     summaryScoreLineEl.textContent = `本次一次命中 ${firstTryScore} / ${questions.length} 题 · 正确率 ${Math.round((firstTryScore / questions.length) * 100)}%`;
+    }
+    if (summaryReviewStripEl) {
+     summaryReviewStripEl.innerHTML = questions.map((q, i) => {
+      const firstHit = questionResults[i] === true;
+      return `<span class="px-2.5 py-1 rounded-full text-[11px] border ${firstHit ? 'border-[#D4AF37]/50 bg-[#D4AF37]/12 text-[#E8C96F]' : 'border-[#D94A38]/45 bg-[#D94A38]/12 text-[#F28B7E]'}">${firstHit ? '✓' : '↺'} ${q.shortLabel}</span>`;
+     }).join('');
+    }
+    AudioEngine.playChime();
+   }
+
+   function resetQuiz() {
+    qIdx = 0;
+    firstTryScore = 0;
+    questionResults = [];
+    render();
+   }
+
+   function jumpTo(targetIdx) {
+    if (targetIdx >= 0 && targetIdx < questions.length) {
+     qIdx = targetIdx;
+     render();
+    }
+   }
+
+   if (quizTransBtn && card) {
+    quizTransBtn.addEventListener('click', () => {
+     card.classList.toggle('quiz-trans-open');
+     AudioEngine.playSeal();
+    });
+   }
+
+   if (nextBtnEl) {
+    nextBtnEl.addEventListener('click', () => {
+     if (qIdx < questions.length - 1) {
+      qIdx++;
+      render();
+     } else {
+      showSummary();
+     }
+    });
+   }
+
+   optionBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+     if (locked) return;
+     const choice = btn.dataset.ans;
+     const q = questions[qIdx];
+
+     if (choice === q.answer) {
+      locked = true;
+      const isFirstHit = !triedWrongOnCurrent;
+      if (isFirstHit && questionResults[qIdx] === undefined) {
+       firstTryScore++;
+       questionResults[qIdx] = true;
+      } else if (questionResults[qIdx] === undefined) {
+       questionResults[qIdx] = false;
+      }
+      updateScoreBadge();
+
+      btn.classList.add('correct');
+      optionBtns.forEach(b => { b.disabled = true; });
+      if (card) card.classList.add('quiz-trans-open');
+      if (stampEl) stampEl.classList.add('stamped');
+      if (feedbackEl) {
+       feedbackEl.textContent = q.explain;
+       feedbackEl.className = 'mt-4 min-h-[2.5rem] text-xs sm:text-sm tracking-wide leading-relaxed text-[#E8C96F] transition-all';
+      }
+      if (nextRowEl) nextRowEl.classList.remove('hidden');
+      if (nextMetaEl) {
+       nextMetaEl.textContent = isFirstHit ? '一击命中 · +1 分' : '已订正 · 译文与出处已展开';
+      }
+      if (nextBtnEl) {
+       nextBtnEl.textContent = qIdx < questions.length - 1 ? '下一题 →' : '查看印鉴成绩 →';
+      }
+      AudioEngine.playSeal();
+      CanvasEngine.triggerRipple(window.innerWidth * 0.5, window.innerHeight * 0.5);
+     } else {
+      triedWrongOnCurrent = true;
+      btn.classList.remove('wrong');
+      void btn.offsetWidth;
+      btn.classList.add('wrong');
+      if (feedbackEl) {
+       feedbackEl.textContent = q.hint;
+       feedbackEl.className = 'mt-4 min-h-[2.5rem] text-xs sm:text-sm tracking-wide leading-relaxed text-[#F28B7E] transition-all';
+      }
+     }
+    });
+   });
+
+   const replayBtn = document.getElementById('replayQuizBtn');
+   const restartBtn = document.getElementById('restartAllBtn');
+   if (replayBtn) {
+    replayBtn.addEventListener('click', resetQuiz);
+   }
+   if (restartBtn) {
+    restartBtn.addEventListener('click', () => {
+     resetQuiz();
+     SceneController.goTo(0);
+    });
+   }
+
+   return { init: resetQuiz, jumpTo };
+  })();
+
+    window.onload = function () {
+   try { CanvasEngine.start(); } catch (e) { console.error(e); }
+   try { EtymologyController.init(); } catch (e) { console.error(e); }
+   try { GlossEngine.init(); } catch (e) { console.error(e); }
+   try { SceneController.init(); } catch (e) { console.error(e); }
+   try { QuizController.init(); } catch (e) { console.error(e); }
+  };
+ </script>
+</body>
+</html>
