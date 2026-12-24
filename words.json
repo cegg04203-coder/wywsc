@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 110,
+ "done": 115,
  "words": [
   {
    "no": 1,
@@ -784,35 +784,35 @@
    "word": "质",
    "pinyin": "zhi",
    "file": "words/112-zhi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 113,
    "word": "治",
    "pinyin": "zhi",
    "file": "words/113-zhi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 114,
    "word": "诸",
    "pinyin": "zhu",
    "file": "words/114-zhu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 115,
    "word": "贼",
    "pinyin": "zei",
    "file": "words/115-zei.html",
-   "done": false
+   "done": true
   },
   {
    "no": 116,
    "word": "族",
    "pinyin": "zu",
    "file": "words/116-zu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 117,
