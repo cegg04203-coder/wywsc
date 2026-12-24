@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 119,
+ "done": 120,
  "words": [
   {
    "no": 1,
@@ -49,7 +49,7 @@
    "word": "兵",
    "pinyin": "bing",
    "file": "words/07-bing.html",
-   "done": false
+   "done": true
   },
   {
    "no": 8,
