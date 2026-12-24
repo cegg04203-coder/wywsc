@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 45,
+ "done": 50,
  "words": [
   {
    "no": 1,
@@ -329,35 +329,35 @@
    "word": "举",
    "pinyin": "ju",
    "file": "words/47-ju.html",
-   "done": false
+   "done": true
   },
   {
    "no": 48,
    "word": "绝",
    "pinyin": "jue",
    "file": "words/48-jue.html",
-   "done": false
+   "done": true
   },
   {
    "no": 49,
    "word": "堪",
    "pinyin": "kan",
    "file": "words/49-kan.html",
-   "done": false
+   "done": true
   },
   {
    "no": 50,
    "word": "克",
    "pinyin": "ke",
    "file": "words/50-ke.html",
-   "done": false
+   "done": true
   },
   {
    "no": 51,
    "word": "类",
    "pinyin": "lei",
    "file": "words/51-lei.html",
-   "done": false
+   "done": true
   },
   {
    "no": 52,
