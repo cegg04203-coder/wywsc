@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 85,
+ "done": 90,
  "words": [
   {
    "no": 1,
@@ -609,35 +609,35 @@
    "word": "望",
    "pinyin": "wang",
    "file": "words/87-wang.html",
-   "done": false
+   "done": true
   },
   {
    "no": 88,
    "word": "恶",
    "pinyin": "e",
    "file": "words/88-e.html",
-   "done": false
+   "done": true
   },
   {
    "no": 89,
    "word": "微",
    "pinyin": "wei",
    "file": "words/89-wei.html",
-   "done": false
+   "done": true
   },
   {
    "no": 90,
    "word": "悉",
    "pinyin": "xi",
    "file": "words/90-xi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 91,
    "word": "相",
    "pinyin": "xiang",
    "file": "words/91-xiang.html",
-   "done": false
+   "done": true
   },
   {
    "no": 92,
