@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 15,
+ "done": 20,
  "words": [
   {
    "no": 1,
@@ -119,35 +119,35 @@
    "word": "从",
    "pinyin": "cong",
    "file": "words/17-cong.html",
-   "done": false
+   "done": true
   },
   {
    "no": 18,
    "word": "殆",
    "pinyin": "dai",
    "file": "words/18-dai.html",
-   "done": false
+   "done": true
   },
   {
    "no": 19,
    "word": "当",
    "pinyin": "dang",
    "file": "words/19-dang.html",
-   "done": false
+   "done": true
   },
   {
    "no": 20,
    "word": "道",
    "pinyin": "dao",
    "file": "words/20-dao.html",
-   "done": false
+   "done": true
   },
   {
    "no": 21,
    "word": "得",
    "pinyin": "de",
    "file": "words/21-de.html",
-   "done": false
+   "done": true
   },
   {
    "no": 22,
