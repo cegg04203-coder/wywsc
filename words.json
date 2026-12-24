@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 90,
+ "done": 95,
  "words": [
   {
    "no": 1,
@@ -644,35 +644,35 @@
    "word": "谢",
    "pinyin": "xie",
    "file": "words/92-xie.html",
-   "done": false
+   "done": true
   },
   {
    "no": 93,
    "word": "信",
    "pinyin": "xin",
    "file": "words/93-xin.html",
-   "done": false
+   "done": true
   },
   {
    "no": 94,
    "word": "兴",
    "pinyin": "xing",
    "file": "words/94-xing.html",
-   "done": false
+   "done": true
   },
   {
    "no": 95,
    "word": "行",
    "pinyin": "xing",
    "file": "words/95-xing.html",
-   "done": false
+   "done": true
   },
   {
    "no": 96,
    "word": "幸",
    "pinyin": "xing",
    "file": "words/96-xing.html",
-   "done": false
+   "done": true
   },
   {
    "no": 97,
