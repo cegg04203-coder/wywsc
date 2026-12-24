@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 20,
+ "done": 25,
  "words": [
   {
    "no": 1,
@@ -154,35 +154,35 @@
    "word": "度",
    "pinyin": "du",
    "file": "words/22-du.html",
-   "done": false
+   "done": true
   },
   {
    "no": 23,
    "word": "非",
    "pinyin": "fei",
    "file": "words/23-fei.html",
-   "done": false
+   "done": true
   },
   {
    "no": 24,
    "word": "复",
    "pinyin": "fu",
    "file": "words/24-fu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 25,
    "word": "负",
    "pinyin": "fu",
    "file": "words/25-fu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 26,
    "word": "盖",
    "pinyin": "gai",
    "file": "words/26-gai.html",
-   "done": false
+   "done": true
   },
   {
    "no": 27,

@@ -15,7 +15,7 @@ h1{font-size:clamp(2.2rem,7vw,3.6rem);margin:.5rem 0 .3rem;font-weight:900;backg
 .seal{display:inline-block;background:var(--cinnabar);color:#fff;border-radius:.35rem;padding:.15rem .5rem;font-weight:700;transform:rotate(-3deg);margin-left:.4rem;font-size:.85rem}
 .bar-wrap{max-width:720px;margin:1.4rem auto 0;padding:0 1.2rem}
 .bar{height:6px;border:1px solid rgba(212,175,55,.35);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;width:16.7%;background:linear-gradient(90deg,#8C6D32,var(--gold-b))}
+.bar i{display:block;height:100%;width:20.8%;background:linear-gradient(90deg,#8C6D32,var(--gold-b))}
 .bar-txt{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:.75rem;color:var(--muted);margin-top:.45rem}
 .tools{max-width:1100px;margin:1.6rem auto 0;padding:0 1.2rem;display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center}
 input{background:#141519;border:1px solid rgba(212,175,55,.35);color:var(--parchment);border-radius:99px;padding:.6rem 1.1rem;font-family:inherit;font-size:.95rem;min-width:min(320px,80vw);outline:none}
@@ -40,7 +40,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 1rem 2.5re
 <h1>文言实词博物馆<span class="seal">实词</span></h1>
 <div class="sub">高考 120 个文言实词 · 一词一剧场：溯源、义项、语境试炼</div>
 <div class="bar-wrap"><div class="bar"><i></i></div>
-<div class="bar-txt"><span>已入馆 20 / 120</span><span>17%</span></div></div></header>
+<div class="bar-txt"><span>已入馆 25 / 120</span><span>21%</span></div></div></header>
 <div class="tools"><input id="q" type="search" placeholder="搜汉字或拼音，如 兵 / bing">
 <button id="rand" type="button">随机入馆</button><button id="only" type="button">只看已入馆</button></div>
 <main><div class="grid" id="grid">
@@ -65,11 +65,11 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 1rem 2.5re
 <a class="card done" href="words/19-dang.html" data-word="当" data-pinyin="dang" data-no="19"><span class="no">19</span><span class="zi">当</span><span class="py">dang</span><span class="st">入馆</span></a>
 <a class="card done" href="words/20-dao.html" data-word="道" data-pinyin="dao" data-no="20"><span class="no">20</span><span class="zi">道</span><span class="py">dao</span><span class="st">入馆</span></a>
 <a class="card done" href="words/21-de.html" data-word="得" data-pinyin="de" data-no="21"><span class="no">21</span><span class="zi">得</span><span class="py">de</span><span class="st">入馆</span></a>
-<a class="card pending" href="#" data-word="度" data-pinyin="du" data-no="22"><span class="no">22</span><span class="zi">度</span><span class="py">du</span><span class="st">筹备中</span></a>
-<a class="card pending" href="#" data-word="非" data-pinyin="fei" data-no="23"><span class="no">23</span><span class="zi">非</span><span class="py">fei</span><span class="st">筹备中</span></a>
-<a class="card pending" href="#" data-word="复" data-pinyin="fu" data-no="24"><span class="no">24</span><span class="zi">复</span><span class="py">fu</span><span class="st">筹备中</span></a>
-<a class="card pending" href="#" data-word="负" data-pinyin="fu" data-no="25"><span class="no">25</span><span class="zi">负</span><span class="py">fu</span><span class="st">筹备中</span></a>
-<a class="card pending" href="#" data-word="盖" data-pinyin="gai" data-no="26"><span class="no">26</span><span class="zi">盖</span><span class="py">gai</span><span class="st">筹备中</span></a>
+<a class="card done" href="words/22-du.html" data-word="度" data-pinyin="du" data-no="22"><span class="no">22</span><span class="zi">度</span><span class="py">du</span><span class="st">入馆</span></a>
+<a class="card done" href="words/23-fei.html" data-word="非" data-pinyin="fei" data-no="23"><span class="no">23</span><span class="zi">非</span><span class="py">fei</span><span class="st">入馆</span></a>
+<a class="card done" href="words/24-fu.html" data-word="复" data-pinyin="fu" data-no="24"><span class="no">24</span><span class="zi">复</span><span class="py">fu</span><span class="st">入馆</span></a>
+<a class="card done" href="words/25-fu.html" data-word="负" data-pinyin="fu" data-no="25"><span class="no">25</span><span class="zi">负</span><span class="py">fu</span><span class="st">入馆</span></a>
+<a class="card done" href="words/26-gai.html" data-word="盖" data-pinyin="gai" data-no="26"><span class="no">26</span><span class="zi">盖</span><span class="py">gai</span><span class="st">入馆</span></a>
 <a class="card pending" href="#" data-word="故" data-pinyin="gu" data-no="27"><span class="no">27</span><span class="zi">故</span><span class="py">gu</span><span class="st">筹备中</span></a>
 <a class="card pending" href="#" data-word="固" data-pinyin="gu" data-no="28"><span class="no">28</span><span class="zi">固</span><span class="py">gu</span><span class="st">筹备中</span></a>
 <a class="card pending" href="#" data-word="顾" data-pinyin="gu" data-no="29"><span class="no">29</span><span class="zi">顾</span><span class="py">gu</span><span class="st">筹备中</span></a>
