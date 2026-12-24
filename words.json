@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 30,
+ "done": 35,
  "words": [
   {
    "no": 1,
@@ -224,35 +224,35 @@
    "word": "过",
    "pinyin": "guo",
    "file": "words/32-guo.html",
-   "done": false
+   "done": true
   },
   {
    "no": 33,
    "word": "何",
    "pinyin": "he",
    "file": "words/33-he.html",
-   "done": false
+   "done": true
   },
   {
    "no": 34,
    "word": "恨",
    "pinyin": "hen",
    "file": "words/34-hen.html",
-   "done": false
+   "done": true
   },
   {
    "no": 35,
    "word": "胡",
    "pinyin": "hu",
    "file": "words/35-hu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 36,
    "word": "患",
    "pinyin": "huan",
    "file": "words/36-huan.html",
-   "done": false
+   "done": true
   },
   {
    "no": 37,
