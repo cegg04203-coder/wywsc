@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 5,
+ "done": 10,
  "words": [
   {
    "no": 1,
@@ -42,7 +42,7 @@
    "word": "鄙",
    "pinyin": "bi",
    "file": "words/06-bi.html",
-   "done": false
+   "done": true
   },
   {
    "no": 7,
@@ -56,28 +56,28 @@
    "word": "病",
    "pinyin": "bing",
    "file": "words/08-bing.html",
-   "done": false
+   "done": true
   },
   {
    "no": 9,
    "word": "察",
    "pinyin": "cha",
    "file": "words/09-cha.html",
-   "done": false
+   "done": true
   },
   {
    "no": 10,
    "word": "朝",
    "pinyin": "chao",
    "file": "words/10-chao.html",
-   "done": false
+   "done": true
   },
   {
    "no": 11,
    "word": "曾",
    "pinyin": "ceng",
    "file": "words/11-ceng.html",
-   "done": false
+   "done": true
   },
   {
    "no": 12,
