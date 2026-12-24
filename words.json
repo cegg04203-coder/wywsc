@@ -1,6 +1,6 @@
 {
  "total": 120,
- "done": 95,
+ "done": 100,
  "words": [
   {
    "no": 1,
@@ -679,35 +679,35 @@
    "word": "修",
    "pinyin": "xiu",
    "file": "words/97-xiu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 98,
    "word": "徐",
    "pinyin": "xu",
    "file": "words/98-xu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 99,
    "word": "许",
    "pinyin": "xu",
    "file": "words/99-xu.html",
-   "done": false
+   "done": true
   },
   {
    "no": 100,
    "word": "阳",
    "pinyin": "yang",
    "file": "words/100-yang.html",
-   "done": false
+   "done": true
   },
   {
    "no": 101,
    "word": "要",
    "pinyin": "yao",
    "file": "words/101-yao.html",
-   "done": false
+   "done": true
   },
   {
    "no": 102,
